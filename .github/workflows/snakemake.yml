@@ -20,8 +20,8 @@ jobs:
       - name: Enable corepack
         run: corepack enable
 
-      - name: Install Snakemake v9
-        run: python -m pip install "snakemake>=9,<10"
+      - name: Install Snakemake 9.27.2
+        run: python -m pip install "snakemake==9.27.2"
 
       - name: Build core
         working-directory: core
@@ -52,4 +52,55 @@ jobs:
         run: |
           cd /tmp/gvne-composite
           snakemake --cores 1 --snakefile workflow/Snakefile
+          test -f results/copy_run/data.csv
+
+  bootstrap-export:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          activate-environment: ""
+          use-mamba: true
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Build core
+        working-directory: core
+        run: |
+          yarn install --immutable
+          yarn build
+
+      - name: Build exported workflow
+        working-directory: core
+        run: |
+          OUT="${RUNNER_TEMP}/gvne-bootstrap"
+          rm -rf "$OUT"
+          yarn gvne build ../examples/v2-repo/scenes/flat.json --repo ../examples/v2-repo -o "$OUT"
+
+      - name: Restore workflow environment cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/gvne-bootstrap/.grapevne/env
+          key: gvne-bootstrap-${{ runner.os }}-${{ hashFiles('core/src/bundle.ts') }}
+
+      - name: Bootstrap and dry-run exported workflow
+        run: |
+          cd "${RUNNER_TEMP}/gvne-bootstrap"
+          bash run.sh --dry-run
+
+      - name: Run exported workflow
+        run: |
+          cd "${RUNNER_TEMP}/gvne-bootstrap"
+          bash run.sh
           test -f results/copy_run/data.csv
