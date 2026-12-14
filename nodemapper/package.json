@@ -47,7 +47,7 @@
     "@mui/icons-material": "^7.3.4",
     "@mui/material": "^7.3.4",
     "@mui/x-data-grid": "^8.16.0",
-    "@mui/x-tree-view": "^8.16.0",
+    "@mui/x-tree-view": "^9.19.0",
     "@redux-devtools/extension": "^3.3.0",
     "@reduxjs/toolkit": "^2.16.0",
     "@types/node": "^24.19.5",
