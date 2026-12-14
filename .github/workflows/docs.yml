@@ -25,5 +25,5 @@ jobs:
         with:
           # Check all markdown, html and reStructuredText files in repo (default).
           # The UC Davis GADM host intermittently stalls on large ZIP responses.
-          args: --base . --verbose --no-progress --exclude 'https://geodata\.ucdavis\.edu/.*' './**/*.md' './**/*.html' './**/*.rst'
+          args: --base "${{ github.workspace }}" --verbose --no-progress --exclude 'https://geodata\.ucdavis\.edu/.*' './**/*.md' './**/*.html' './**/*.rst'
           fail: true
