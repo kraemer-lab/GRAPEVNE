@@ -12,7 +12,7 @@
 The current application bundles the build/run core inside a PyInstaller sidecar
 invoked by Electron. The build model, serializers and execution logic are only
 reachable through the desktop UI, and the graph model is partly duplicated in
-TypeScript. The external `grapevne` package is dormant, and there is no active
+TypeScript. The external `grapevne` package was dormant at the time of this decision (it is now retired), and there is no active
 user base, so the project can choose a cleaner boundary rather than preserving
 every existing path.
 

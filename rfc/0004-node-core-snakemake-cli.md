@@ -21,7 +21,7 @@ dispatcher.
 - Port graph/build/validate/repository/Git logic to TypeScript.
 - Shell out to `snakemake` with argv arrays and streamed output.
 - Keep local Build & Run in scope.
-- Keep Snakemake v9 target / v8 fallback per ADR-0005.
+- Pin one Snakemake runtime per release (ADR-0010); no v7/v8 fallback.
 - Leave a smaller, testable Python footprint: Miniforge/Snakemake/conda only.
 
 ## 3. Non-goals
@@ -87,10 +87,10 @@ interface ExecutionAdapter {
 Rules:
 
 - **No shell strings.** Use `spawn("snakemake", argv, { shell: false, cwd, env })`.
-- Use the execution runtime's `snakemake` executable (bundled Miniforge or
-  user-provided).
-- Probe with `snakemake --version`; v9 default only after the parity gate; v8
-  fallback allowed; v7 unsupported.
+- Use the pinned execution runtime's `snakemake` executable. Exported workflows
+  bootstrap the same version with conda/mamba.
+- Probe with `snakemake --version`; require the pinned version (currently
+  9.27.2); reject mismatches. v7/v8 are unsupported.
 - Set `PATH` to include the runtime/conda bin; pass user environment variables
   explicitly.
 - Parse CLI output only at the adapter boundary. Keep raw logs for diagnostics.
@@ -148,7 +148,7 @@ modules; the v2 format should remove the `grapevne` helper and runtime install.
 
 ### Phase E — Execution parity
 
-1. v9 CLI adapter and parity gate (ADR-0005).
+1. Pinned Snakemake CLI adapter and validation gate (ADR-0010).
 2. Cancellation/streaming tests.
 3. Multi-OS packaging/signing.
 
@@ -160,7 +160,7 @@ modules; the v2 format should remove the `grapevne` helper and runtime install.
 | Build | Golden Snakefile/config against Python output |
 | Repositories | v2 manifest/module discovery and lockfile |
 | Git | Node Git status/stage/commit/pull/push fixtures |
-| Execution | Fake `snakemake` executable for argv/env/cancel tests; real v9/v8 parity |
+| Execution | Fake `snakemake` executable for argv/env/cancel tests; real pinned-version parity |
 | UI | Existing Jest/React tests after handler swap |
 | Packaging | App without PyInstaller; runtime discovered; no Python imports |
 
@@ -170,7 +170,7 @@ modules; the v2 format should remove the `grapevne` helper and runtime install.
 - [ ] `builder`, `runner`, `pyrunner` and Python `core/` are not in the shipped
       app or its build scripts.
 - [ ] Local Build & Run works by spawning `snakemake` from the execution runtime.
-- [ ] v9 default after parity; v8 fallback; v7 unsupported.
+- [ ] Pinned Snakemake version verified; v7/v8 unsupported.
 - [ ] Golden build output matches the Python reference or differences are
       documented.
 - [ ] Git operations work through Node without GitPython.

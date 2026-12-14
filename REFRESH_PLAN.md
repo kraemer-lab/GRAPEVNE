@@ -18,8 +18,7 @@
 - The maintainer reports **no active user base**. Compatibility is a product
   choice; a 1.0-style reset is viable if existing artifacts get a best-effort
   one-way importer.
-- The external `grapevne` package is **dormant for planning** but is expected to
-  be refreshed. The refresh must not depend on upstream releases; treat it as a
+- The external `grapevne`/`grapevne-py` package is **retired and archived**. The refresh must not depend on upstream releases; treat it as a
   vendored/optional dependency (`TD-070`).
 - **Chosen direction: Node-first core reset** — move the application core
   (schema/build/validate/repo/Git) to TypeScript/Node; the desktop UI becomes one
@@ -108,11 +107,11 @@ redesign repositories for v2, and replace the Python sidecar with a Node core.
   [`adr/`](adr/README.md).
 - [x] **S0.15** Decide the reset strategy and support matrix (`TD-071`):
   **Node-first reset; v2 only; module repositories may be redesigned; v1
-  import-only; 0.5.0 pre-release; Snakemake v9 target/v8 fallback.**
+  import-only; 0.5.0 pre-release; pinned Snakemake 9.27.2.**
   Recorded in `MIGRATION_PATH.md` §0/§2.1.
-- [ ] **S0.16** Inventory the `grapevne` API surface actually used (`defs`,
-  helper, runtime install) and choose vendor/fork/adapter (`TD-070`). Add a
-  regression check that generated workflows do not install packages at runtime.
+- [x] **S0.16** Retire the external `grapevne`/`grapevne-py` dependency; use the
+  local helper and pinned runtime (`TD-070`). A regression test checks that
+  generated workflows do not install packages at runtime.
 - [ ] **S0.17** Verify Actions/CI and post-build tests run on the development fork;
   configure required secrets (signing optional) and confirm the baseline jobs.
 - [x] **S0.18** Tag `c5ba14b` as `legacy-pre-reset` (or equivalent) and record
@@ -172,8 +171,8 @@ decision.
      targets. These are the unchecked P0 items in EPIC #291 plus development fork #13.
 10. **De-risk `grapevne` (`TD-070`).**
     - Vendor the minimal `defs`/helper API or replace it with the local schema
-      core; remove the runtime `pip install`; keep an optional adapter for a
-      revived package.
+      core; remove the runtime `pip install`; do not depend on the archived
+      package.
 
 ### Exit criteria
 
@@ -300,13 +299,11 @@ legacy tag until the TypeScript core/Snakemake CLI parity tests pass.
 ### Work packages
 
 1. **Python upgrade train.**
-   - **Snakemake v9 is the target; v8 is the temporary fallback; v7 is
-     unsupported.** Pin Snakemake and storage plugins together, add a v9 CI
-     lane, and switch the default only after the parity gate.
-   - If v9 parity fails before the 0.5.0 cut, ship v8 default + v9 opt-in and
-     finish in `0.5.x`.
-   - `grapevne`: do not block on the dormant package; use the local contract
-     from Stage 1. If it is refreshed, evaluate it through the adapter.
+   - **Pin Snakemake 9.27.2; v7/v8 are unsupported** (ADR-0010). Pin
+     Snakemake and storage plugins together and upgrade only with a full
+     validation pass.
+   - `grapevne`/`grapevne-py`: retired and archived. Use the local helper and
+     pinned runtime; do not add compatibility adapters.
    - Python 3.13 everywhere; revisit `requires-python`.
 2. **Node/Electron upgrade train.**
    - Electron 37 → latest supported; `node-pty`; React 19/MUI; webpack/ts-loader.
@@ -327,8 +324,7 @@ legacy tag until the TypeScript core/Snakemake CLI parity tests pass.
 - A clean machine can build and run the quickstart on macOS, Linux and Windows.
 - Tagged releases succeed from the same commit.
 - No critical/high dependency advisories in the shipped dependency set.
-- Snakemake v9 has passed the parity gate and is the default; v8 remains a
-  documented fallback until the next minor, and v7 is unsupported.
+- Snakemake 9.27.2 is the pinned runtime; v7/v8 are unsupported.
 
 **Effort:** ~3–4 engineer-weeks (mostly waiting on CI/platform verification).
 **Risk:** High; keep each dependency family in its own PR with rollback.
@@ -416,7 +412,7 @@ do not merge partial reset work upstream.
 9. Core skeleton: `schema/` validation and TypeScript core parity fixtures
    (replace the temporary Python reference).
 10. Port `builder` to TypeScript; replace GitPython; remove PyInstaller and
-    `pyrunner`; then Snakemake v9/v8 CLI parity, CI coverage and dependency scan
+    `pyrunner`; then pinned Snakemake CLI validation, CI coverage and dependency scan
     (`TD-046/050/072`).
 
 ---
@@ -432,7 +428,7 @@ do not merge partial reset work upstream.
 | Maintainer time is limited | High | Medium | Stages are independently shippable; start with Stage 0/1, defer Stage 3. |
 | Upstream becomes inactive and bot/security PRs accumulate | High | High | Triage the pre-reset bot PRs after cutover; cherry-pick fixes that are still needed and close superseded PRs. |
 | Upstream advances during the reset, causing a painful cutover | Medium | Medium | Reset merged upstream; keep the development fork synced and use reviewed PRs for future changes. |
-| `grapevne` stays dormant or is revived with a different API | High | High | Own the contract locally; remove runtime install; keep an optional adapter (TD-070). |
+| `grapevne` is revived with a different API | High | High | Own the contract locally; remove runtime install; do not depend on the archived package (TD-070). |
 | Product direction changes (no active users) | Medium | High | Approve the direction/support policy in Stage 0; keep the core headless and UI-independent (TD-071). |
 | TypeScript core port diverges from Python output | High | High | Golden fixtures from the Python builder; parity tests before removing legacy code. |
 | Python runtime packaging/conda remains a pain | Medium | High | Limit Python to Snakemake execution; evaluate pixi/micromamba; pin/checksum. |

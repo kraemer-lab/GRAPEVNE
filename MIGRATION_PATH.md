@@ -5,7 +5,7 @@
 > was merged upstream as `cc3d2fd` on 2026-12-14 (PR #434).
 >
 > This document covers changes that are too large for `REFRESH_PLAN.md`’s
-> maintenance stages. It links the upstream issue backlog and the dormant
+> maintenance stages. It links the upstream issue backlog and the retired
 > `grapevne` dependency to a target architecture and a compatibility-aware
 > migration sequence. See [`TECH_DEBT.md`](TECH_DEBT.md) for the defect register,
 > [`ARCHITECTURE.md`](ARCHITECTURE.md) for the current system, and
@@ -31,10 +31,10 @@
 | --- | --- | --- |
 | 2026-12-10 | Initial core-first reset: headless core, UI as one client. Superseded by the Node-first decision below. | Superseded by ADR-0007 |
 | 2026-12-10 | **Schema/scene v2 is the only supported format.** v1 is import-only via a best-effort one-way migration tool; no dual writer or indefinite dual runtime. | Superseded by ADR-0009 |
-| 2026-12-10 | **Module repositories may be redesigned** for v2. Existing repos can be migrated or replaced; the old layout is not a permanent contract. | Approved |
-| 2026-12-10 | Treat `grapevne` as an optional/dormant dependency; own the contract locally and remove runtime installation. | Approved |
+| 2026-12-10 | **Module repositories may be redesigned** for v2. Existing repos can be migrated or replaced; the old layout is not a permanent contract. | Approved (vneyard archived) |
+| 2026-12-14 | Retire the external `grapevne`/`grapevne-py` dependency; own the contract locally and use the local helper/pinned runtime. | Implemented (archived) |
 | 2026-12-10 | Develop and test on a development fork; keep canonical upstream read-only and merge upstream only after the complete reset is accepted. | Approved |
-| 2026-12-10 | First reset release is **0.5.0 (pre-release)**. Target **Snakemake v9** with **v8 as fallback**; v7 unsupported. v9 is default only after the parity gate. | Approved |
+| 2026-12-10 | First reset release is **0.5.0 (pre-release)**. Pin **Snakemake 9.27.2**; v7/v8 unsupported (ADR-0010). | Approved (ADR-0010) |
 | 2026-12-10 | **Node-first application core**: TypeScript/Node owns build/validate/repo/Git; Python is limited to the Snakemake/conda execution runtime and invoked via CLI. Remove PyInstaller/pyrunner. | Approved (ADR-0007) |
 
 Implementation has started: the v2 schemas and the initial TypeScript/Node core
@@ -126,13 +126,13 @@ The following are the compatibility rules for the reset. They are deliberately
 narrower than “everything must keep working forever”.
 
 - **New and supported:** schema/scene/v2 module repositories, the headless core,
-  **Snakemake v9 (default after parity)**, and the declared OS matrix.
+  **pinned Snakemake 9.27.2**, and the declared OS matrix.
 - **Import-only:** v1 modules/scenes and the old repository layout, via a
   best-effort one-way converter. No guarantee of round-trip editing.
 - **Not supported:** Snakemake v7, old binary bundles, renamed app bundles,
   obsolete OS versions, and arbitrary third-party v1 repository layouts.
-- Snakemake v8 remains a temporary fallback until v9 passes the parity gate;
-  v9 is the intended default for the 0.5.0 reset release.
+- Snakemake 9.27.2 is the only supported runtime; v7/v8 are unsupported
+  (ADR-0010).
 - Existing module repositories may be **migrated or replaced**. The legacy
   `kraemer-lab/vneyard` repository has been replaced by
   `kraemer-lab/grapevne-modules` and archived; it is not a maintained schema
@@ -175,7 +175,7 @@ flowchart LR
   end
 
   subgraph Runtime[Python execution runtime]
-    Snakemake[Snakemake v9/v8 CLI]
+    Snakemake[Pinned Snakemake 9.27.2 CLI]
     Conda[Conda/mamba environments]
   end
 
@@ -210,7 +210,7 @@ Generated TypeScript types (and optional non-shipped Python reference
 validators) are derived from the schema (or validated against it) so the UI and
 core cannot drift. The schema also **replaces the parts of `grapevne.defs`
 currently imported by the builder** and becomes the local source of truth if the
-package stays dormant.
+package is retired and archived.
 
 A headless TypeScript core (library + `gvne` CLI) exposes the same contract so
 the UI is one client among possible adjacent surfaces. The legacy importer is a
@@ -247,7 +247,7 @@ status(run_id)
 
 The adapter invokes the **`snakemake` CLI** from the Python execution runtime
 using argv arrays; it does not import Snakemake or use private APIs. Implement
-the adapter for v8 first as a fallback, then v9 behind a capability probe.
+the adapter around the pinned Snakemake 9.27.2 CLI with a version probe.
 Foreign workflow systems are handled later through Snakemake’s `handover`
 directive rather than a second orchestrator.
 
@@ -423,13 +423,11 @@ is wasted.
 
 ### D3 — Execution backend
 
-**Decision:** adapter interface + capability probe. **Target Snakemake v9; keep
-v8 as a temporary fallback; v7 is unsupported.** The adapter invokes the
-`snakemake` CLI from the Python execution runtime; it does not import Snakemake
-or use private APIs. v9 becomes the default only after the full build/run/lint/
-container and multi-OS parity suite passes. Pin Snakemake and all storage
-plugins together. If v9 parity is not ready for `0.5.0`, ship v8 default + v9
-opt-in and finish in `0.5.x`. Foreign WMS only via `handover` after the adapter
+**Decision:** adapter interface + capability probe. **Pin Snakemake 9.27.2;
+v7/v8 are unsupported (ADR-0010).** The adapter invokes the `snakemake` CLI from
+the execution runtime; it does not import Snakemake or use private APIs. Pin
+Snakemake and all storage plugins together. Upgrades are deliberate release
+changes, not fallbacks. Foreign WMS only via `handover` after the adapter
 is stable.
 
 ### D4 — Module identity and versioning
@@ -484,15 +482,14 @@ TypeScript core is bundled with Electron like normal Node code.
 
 `grapevne` (PyPI) currently defines `Module`, `Port`, `Snakefile` and the helper
 injected into workflows. It is effectively part of GRAPEVNE’s public schema but
-is **dormant and versioned independently**. The migration should therefore:
+is **retired and archived**. The migration should therefore:
 
 - make the local JSON Schema the source of truth and stop importing
   `grapevne.defs` in new code;
 - vendor the minimal definitions/helper needed for legacy modules, or move them
   into the core;
 - remove the runtime `pip install --upgrade grapevne` from generated workflows;
-- keep an optional adapter so a **refreshed** `grapevne` can be adopted if it
-  provides value;
+- do not keep a compatibility adapter for the archived package;
 - avoid importing private `grapevne` internals;
 - **remove `grapevne` from the application code entirely** (ADR-0006/0007);
   only legacy generated workflows may include the helper;
@@ -548,7 +545,7 @@ strings, numbers, booleans, enums and files; generated workflows perform no
 runtime package installation; at least one redesigned v2 module repository
 works end-to-end.
 
-### Phase 2 — Execution adapter (Snakemake CLI, v9 target/v8 fallback)
+### Phase 2 — Execution adapter (pinned Snakemake CLI)
 
 1. Introduce a TypeScript `ExecutionAdapter` that spawns `snakemake` with argv
    arrays (`shell: false`).
@@ -556,14 +553,12 @@ works end-to-end.
    differences are handled by CLI capabilities.
 3. Pin Snakemake and storage plugins as a set in the execution runtime; add a
    `snakemake --version` capability probe.
-4. Add a **v9 CI lane** running build/lint/DAG/run, container tests and the
-   multi-OS post-build suite; v8 runs the same suite as the fallback.
+4. Add a CI lane running build/lint/DAG/run, the exported bootstrap test,
+   container tests and the multi-OS post-build suite with the pinned version.
 5. Surface adapter/version in logs and build metadata.
-6. Make v9 the default only when the parity gate passes; otherwise ship v8
-   default + v9 opt-in for `0.5.0` and finish in `0.5.x`.
 
-**Compatibility:** v9 is the target default; v8 remains selectable as a fallback
-for the transition. v7 is unsupported. Rollback: force the v8 adapter.
+**Compatibility:** Snakemake 9.27.2 only; v7/v8 are unsupported (ADR-0010).
+Upgrades require a deliberate release change and a full validation pass.
 
 **Exit (Gate B):** v9 adapter passes the same E2E suite on all supported OSes;
 plugin conflicts are eliminated by a single lockfile; no Snakemake import or
@@ -760,7 +755,7 @@ version throughout the migration:
 | --- | --- |
 | 0 | Golden Snakefile/config fixtures; current unit suites; baseline E2E. |
 | 1 | v1/v2 round-trip; schema validation; UI form generation; module-repo fixtures; generated output comparison. |
-| 2 | Adapter contract tests; v9 default/v8 fallback matrix; plugin lock resolution; container E2E; no Snakemake import guard. |
+| 2 | Adapter contract tests; pinned-version bootstrap; plugin lock resolution; container E2E; no Snakemake import guard. |
 | 3 | Core TS/legacy parity; API schema tests; cancellation/timeout; process-leak checks; no Python process spawned. |
 | 4 | Lockfile determinism; clean-machine rebuild; update/diff flow; scene migration. |
 | 5 | Dashboard event tests; file-browser access control; foreign-WMS handover; parameter UI. |
@@ -774,8 +769,8 @@ env-less module.
 | Risk | Mitigation |
 | --- | --- |
 | Schema v2 breaks existing modules | One-way importer, fixture matrix, legacy tag; do not maintain a second live writer. |
-| Snakemake 9 changes CLI output/behaviour | Adapter boundary, pin together, non-blocking CI lane, keep v8 fallback. |
-| `grapevne` stays dormant or is revived with a different API | Own the contract locally; vendor the minimal API; keep an optional adapter; remove runtime install. |
+| Snakemake 9 changes CLI output/behaviour | Pin one version, adapter boundary, and run the full CI gate before upgrades. |
+| `grapevne` is revived with a different API | Own the contract locally; use the vendored helper; do not depend on the archived package. |
 | Product direction changes (adjacent product/UI pivot) | Node-first core keeps the build/validation engine reusable; UI is a client. |
 | Upstream `main` advances while the development fork performs the reset | Keep upstream read-only and sync at cutover; do not merge partial work; keep the cutover branch rebased. |
 | Snakemake process leaks/orphans | Spawn with a supervisor, timeouts, kill-on-exit, cancellation; test process cleanup. |
@@ -794,7 +789,7 @@ env-less module.
 | #103 hierarchical validation | 1/2 | Requires preserving target identity through expansion. |
 | fork#13 hierarchical leaf | 1/2 | Same identity mapping; execution adapter consumes resolved targets. |
 | #164 docstrings on expansion | 1/3 | Preserve per-submodule metadata; UI later. |
-| #399 Snakemake 7/8/9 | 2 | Drop v7; target v9 default, v8 fallback; adapter and plugin lock. |
+| #399 Snakemake 7/8/9 | 2 | Drop v7/v8; pin Snakemake 9.27.2; adapter and plugin lock. |
 | #388 module versioning | 1/4 | v2 repository manifest, lockfile/cache/update flow. |
 | Module repository redesign | 1 | New `grapevne.repo.yaml`/`module.yaml` layout; old repos import-only. |
 | #111/#255 dashboard | 5 | Needs Phase 2/3 events. |
@@ -806,7 +801,7 @@ env-less module.
 ## 10. Recommended next steps
 
 The direction is approved (Node-first core, v2 only, module repos redesignable,
-0.5.0 pre-release, v9 target/v8 fallback). RFC status:
+0.5.0 pre-release, pinned Snakemake 9.27.2). RFC status:
 
 1. Support policy recorded in `AGENTS.md`/TD-071 (done; §2.1).
 2. `grapevne` inventory/vendor design tracked by TD-070.
@@ -816,7 +811,7 @@ The direction is approved (Node-first core, v2 only, module repos redesignable,
 6. RFC-0004 (Node core + Snakemake CLI) — **accepted**; initial TS core landed.
 7. Port the builder/model to TypeScript against golden fixtures.
 8. Replace GitPython with Node Git and remove `pyrunner`/PyInstaller.
-9. Implement the Snakemake CLI adapter and v9/v8 parity gate.
+9. Implement the Snakemake CLI adapter and pinned-version validation gate.
 
 The initial TypeScript `core/` is in place for schema/model/repository
 validation; do not add a Python application core.
@@ -831,8 +826,8 @@ execution seams.
   v1 is import-only.
 - `grapevne` is not imported by application code; generated workflows do not
   install packages at runtime.
-- Snakemake v9 is the default after the parity gate; v8 remains a documented
-  fallback for the transition; v7 is unsupported and plugins are pinned as a set.
+- Snakemake 9.27.2 is the pinned runtime; v7/v8 are unsupported and plugins are
+  pinned with the runtime.
 - The application core is TypeScript/Node and can be used headlessly; the UI is
   one client with cancellation and events.
 - Python is limited to the Snakemake/conda execution runtime; no PyInstaller or

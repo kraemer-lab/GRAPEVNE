@@ -36,7 +36,7 @@ completely: Snakemake and its conda environments are Python-based.
   APIs from application code.
 - Remove the PyInstaller `pyrunner` path. There is no shipped Python JSON
   dispatcher or Python application service.
-- Keep Snakemake v9 as the target and v8 as a temporary fallback (ADR-0005).
+- Use one pinned Snakemake runtime per release (ADR-0010); no v7/v8 fallback.
 - The Python `core/` reference has been replaced by the **TypeScript `core/`**.
 - Generated workflows remain Snakemake workflows. The `grapevne` helper is
   legacy/optional; the app no longer imports the `grapevne` package.

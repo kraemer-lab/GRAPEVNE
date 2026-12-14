@@ -40,8 +40,8 @@ service. Everything runs locally; GitHub is used only for module distribution.
 - **Schema/scene v2 is the only supported format.** Module repositories may be
   redesigned for v2; the old `workflows/<org>/<type>/<module>` layout is not a
   permanent contract.
-- **Snakemake v9 is the target** through an execution adapter; v8 is the
-  temporary fallback and v7 is unsupported. v9 is default only after parity.
+- **One Snakemake runtime is pinned per release** through the execution adapter
+  (currently 9.27.2). v7/v8 are unsupported (ADR-0010).
 - The Node-first layout keeps the platform open to a **new or adjacent
   direction** (CLI, CI, notebook, other UI shell) without committing to one
   desktop shell.
@@ -66,7 +66,7 @@ Key external contracts:
 
 | Dependency | Used for | Coupling |
 | --- | --- | --- |
-| Snakemake v9.27.2 | DAG generation, linting, execution, `--list`, `--delete-all-output` | Pinned in the per-user runtime; external CLI through the execution adapter; v8 fallback, v7 unsupported. |
+| Snakemake v9.27.2 | DAG generation, linting, execution, `--list`, `--delete-all-output` | Pinned in the per-user runtime; external CLI through the execution adapter; exported workflows bootstrap the same version; v7/v8 unsupported. |
 | GitHub raw content / REST | Module listing, config/docstring fetch, module packaging | Unauthenticated; rate-limited; `main` assumed in several places. |
 | `manifest.json` in module repos | Optional fast directory listing (avoids GitHub API) | Schema is implicit; only `children/name/type` are used. |
 | `electron-store` | Local settings persistence | Unversioned JSON blob under key `config`. |
@@ -381,10 +381,10 @@ versioning, #111/#255 monitoring, #290 foreign WMS) cannot be addressed cleanly
 inside the current seams. The proposed response is: a versioned JSON Schema
 contract, a **TypeScript/Node core** instead of the Python/PyInstaller sidecar,
 a Snakemake **CLI adapter**, and a project lockfile for reproducible module
-revisions. The reset targets **Snakemake v9** with v8 as a temporary fallback;
-v7 is unsupported.
+revisions. The reset targets one pinned **Snakemake 9.27.2** runtime; v7/v8 are
+unsupported.
 
-Because there is no active user base and `grapevne` is dormant, the migration
+Because there is no active user base and `grapevne` is retired, the migration
 **adopts a Node-first core reset**: port the application core to TypeScript,
 make the desktop UI one client, and keep Python only as the Snakemake/conda
 execution runtime. v2 is the only supported format, and module repositories may
