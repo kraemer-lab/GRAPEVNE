@@ -1,6 +1,6 @@
 # ADR-0004 — Develop on a fork; canonical repository frozen until cutover
 
-- **Status:** Accepted
+- **Status:** Superseded — cutover completed 2026-12-14 (PR #434)
 - **Date:** 2026-12-10
 - **Supersedes:** none
 - **References:** [`../AGENTS.md`](../AGENTS.md) §8,
@@ -48,3 +48,9 @@ partial work upstream would expose a half-finished design and complicate review.
 - Tag `legacy-pre-reset`.
 - Verify development-fork CI and post-build workflows.
 - Keep a cutover checklist in `REFRESH_PLAN.md` Stage 5.
+
+## Cutover outcome
+
+The reset was merged upstream on 2026-12-14 as PR #434. The upstream `main`
+merge commit is `cc3d2fd`; `legacy-pre-reset` points at `c5ba14b`. Development
+continues on a fork and is merged upstream through reviewed pull requests.

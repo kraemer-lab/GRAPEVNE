@@ -1,7 +1,8 @@
 # GRAPEVNE Architecture
 
-> Characterises the repository at commit `c5ba14b` (2026-01-15). For build
-> commands and maintenance rules see [`AGENTS.md`](AGENTS.md); for known
+> Characterises the repository at upstream `main` `cc3d2fd` (2026-12-14), after
+> the v2 reset merge. The pre-reset baseline is `legacy-pre-reset` (`c5ba14b`).
+> For build commands and maintenance rules see [`AGENTS.md`](AGENTS.md); for known
 > defects see [`TECH_DEBT.md`](TECH_DEBT.md); for the modernisation sequence see
 > [`REFRESH_PLAN.md`](REFRESH_PLAN.md).
 
@@ -44,9 +45,9 @@ service. Everything runs locally; GitHub is used only for module distribution.
 - The Node-first layout keeps the platform open to a **new or adjacent
   direction** (CLI, CI, notebook, other UI shell) without committing to one
   desktop shell.
-- **Development and testing run on a development fork.** Canonical upstream
-  `kraemer-lab/GRAPEVNE` is read-only/frozen; it is merged only after the
-  complete reset is accepted (see `AGENTS.md` §8 and `MIGRATION_PATH.md` §0.1).
+- **Development and testing run on a development fork.** Reviewed changes are
+  merged into canonical upstream `kraemer-lab/GRAPEVNE`; the v2 reset is already
+  merged (see `AGENTS.md` §8 and `MIGRATION_PATH.md` §0.1).
 
 ## 2. System context
 

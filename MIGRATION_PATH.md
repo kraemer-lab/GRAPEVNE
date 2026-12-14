@@ -1,7 +1,8 @@
 # GRAPEVNE Migration Path — Broader Architectural Change
 
 > **Design proposal only.** No application code is changed by this document.
-> Baseline: `c5ba14b` (2026-01-15). Cross-check date: 2026-12-10.
+> Baseline: pre-reset `c5ba14b` (2026-01-15, tag `legacy-pre-reset`). The reset
+> was merged upstream as `cc3d2fd` on 2026-12-14 (PR #434).
 >
 > This document covers changes that are too large for `REFRESH_PLAN.md`’s
 > maintenance stages. It links the upstream issue backlog and the dormant
@@ -52,14 +53,14 @@ packaged E2E coverage (TD-074).
 
 ### 0.1 Repository workflow
 
-- **Canonical upstream (`kraemer-lab/GRAPEVNE`) is frozen/reference-only.** Do
-  not push, open PRs, or merge upstream during the reset. Upstream bot PRs are
-  not merged; cherry-pick a security fix only if it is needed for the reset.
-- **Active development happens on a separate development fork.** GitHub Actions,
+- **Canonical upstream (`kraemer-lab/GRAPEVNE`) is active again.** The v2 reset
+  was merged on 2026-12-14 (`cc3d2fd`, PR #434); upstream bot PRs are triaged
+  against the rebuilt tree.
+- **Development happens on a separate development fork.** GitHub Actions,
   post-build tests and release candidates run there.
-- **Integration branch:** use the development fork's `main` as the single
-  integration branch. Feature branches are created on the fork and merge back
-  into its `main`; nothing merges upstream.
+- **Integration branch:** the fork's `main` tracks upstream `main`. Feature
+  branches are created on the fork and merged upstream through reviewed pull
+  requests.
 - **Legacy baseline:** tag `c5ba14b` as `legacy-pre-reset` (or similar) before
   the first reset merge so the old application and fixtures remain recoverable.
 - **Upstream cutover:** only after the final gate, sync upstream, resolve, run
@@ -618,9 +619,10 @@ Only after the above are stable:
 - **Governance/docs (#277/#257/#97/#6/#254):** DCO/CLA decision, DPG
   registration, survey, example pipelines (kept in `vneyard`).
 
-### Phase 6 — Upstream cutover (only after acceptance)
+### Phase 6 — Upstream cutover (completed 2026-12-14)
 
-Do this only when the complete redesign/refresh is accepted on the development fork:
+The reset was merged upstream as PR #434 (`cc3d2fd`) after the full PR checks
+passed. The steps below record how the cutover was performed.
 
 1. Freeze the development fork at the release candidate; run the full multi-OS unit,
    post-build, container and v2-repository suite.

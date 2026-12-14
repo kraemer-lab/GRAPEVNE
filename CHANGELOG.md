@@ -66,9 +66,8 @@ This is a pre-1.0 release and intentionally breaks v1 compatibility.
   verification item.
 - The Dengue HyPhy scene is validated, built and dry-run; a full HyPhy
   execution is deferred.
-- The module-repository CI is temporarily paused while the 0.5 core is merged
-  into `kraemer-lab/GRAPEVNE@main`; scene validation still runs locally and
-  will be re-enabled after the upstream cutover.
+- The module-repository CI now checks out `kraemer-lab/GRAPEVNE@main`; scene
+  validation runs on every module-repository push and pull request.
 
 ### Upgrade notes
 
@@ -78,5 +77,5 @@ This is a pre-1.0 release and intentionally breaks v1 compatibility.
 - Existing v1 repositories must be converted to v2 before use. The v1 importer
   is not part of this release.
 
-The `v0.5.0` release tag is created after the upstream cutover and full
-multi-OS release validation.
+The v2 reset was merged upstream on 2026-12-14. The `v0.5.0` release tag is
+created after final multi-OS release validation.
