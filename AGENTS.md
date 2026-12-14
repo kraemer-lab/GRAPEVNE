@@ -378,8 +378,8 @@ available for recovery.
 - Default module repository: `kraemer-lab/grapevne-modules` (set in
   `nodemapper/src/redux/reducers/settings.ts`). It uses the v2 repository layout
   and now includes HelloWorld, TutorialBuilder, Dengue DTA and Dengue HyPhy
-  content. The legacy `kraemer-lab/vneyard` repository and v1 formats are
-  unsupported; the Dengue content is a native v2 port.
+  content. The legacy `kraemer-lab/vneyard` repository is archived and v1
+  formats are unsupported; the Dengue content is a native v2 port.
 - Default Snakemake args: `--cores 1 --use-conda` (same file).
 - Remote v2 modules are cached under `~/.cache/grapevne/repos` (override with
   `GRAPEVNE_CACHE_DIR`); branch/tag refs resolve to a commit before download.

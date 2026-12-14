@@ -1,6 +1,6 @@
 # ADR-0006 — `grapevne` is optional; own the contract locally
 
-- **Status:** Accepted
+- **Status:** Superseded — `grapevne-py` retired and archived 2026-12-14
 - **Date:** 2026-12-10
 - **Supersedes:** none
 - **References:** [`../TECH_DEBT.md`](../TECH_DEBT.md) `TD-070`,
@@ -45,3 +45,11 @@ a reproducibility and supply-chain risk.
 - Inventory the used API surface.
 - Implement the vendored/local definitions in the core.
 - Add a regression test that generated workflows do not install packages.
+
+## Retirement outcome
+
+`kraemer-lab/grapevne-py` has been deprecated and archived. The PyPI package is
+retained for historical installs only and receives no further releases or
+support. GRAPEVNE v2 uses the local `runtime/grapevne_helper.py`, and exported
+workflows bootstrap a pinned Snakemake 9.27.2 environment rather than installing
+`grapevne` at runtime.

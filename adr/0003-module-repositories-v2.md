@@ -22,7 +22,9 @@ a writable contract.
 - The manifest is the primary discovery source; the GitHub API is only a legacy
   fallback.
 - The old layout is **import-only** via `gvne migrate`.
-- `vneyard` may be migrated or replaced; it is not a permanent constraint.
+- `vneyard` was replaced by `kraemer-lab/grapevne-modules` and archived on
+  2026-12-14; it remains a read-only historical source, not a maintained
+  repository.
 
 ## Consequences
 
@@ -42,6 +44,7 @@ a writable contract.
 ## Follow-up
 
 - Accept RFC-0002.
-- Create a small v2 reference repository; keep `vneyard` as a legacy source for
+- The v2 reference repository is `kraemer-lab/grapevne-modules`.
+- `vneyard` is archived and may be used as a read-only legacy source for
   converter tests.
 - Implement `gvne migrate repo` and `gvne modules list`.
