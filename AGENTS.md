@@ -58,8 +58,8 @@ Runtime dependencies that are **not** tracked in this repository:
   unreviewed. The V1 Launch EPIC (`#291`) is still open with unchecked P0 items
   (#16, #103, #164, #308).
 - The development fork has two open issues (#6, #13) and no open pull requests.
-- The latest release tag is `v0.3.1`; package metadata is `0.5.0`. The `v0.5.0`
-  tag is cut after final release validation.
+- The latest release is `v0.5.0` (pre-release, 2026-12-14); package metadata is
+  `0.5.0`. The previous release is `v0.3.1`.
 - See `TECH_DEBT.md` §“Upstream backlog alignment” for the item-by-item map,
   and `MIGRATION_PATH.md` for the architectural response.
 
@@ -366,8 +366,8 @@ Cut release/publish tags from canonical upstream after the release PR is
 merged and the full multi-OS suite passes. The `Publish` workflow creates a
 draft release; smoke-test the artifacts before publishing it.
 
-The latest tag is `v0.3.1`; package metadata is `0.5.0`. The `v0.5.0` tag is
-created after final release validation. Keep `legacy-pre-reset` (`c5ba14b`)
+The latest release is `v0.5.0` (pre-release, 2026-12-14); package metadata is
+`0.5.0`. The previous release is `v0.3.1`. Keep `legacy-pre-reset` (`c5ba14b`)
 available for recovery.
 
 ## 10. Useful facts
