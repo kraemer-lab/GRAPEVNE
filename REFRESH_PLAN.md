@@ -214,7 +214,7 @@ the Electron/Python boundary; land in small PRs behind tests.
    - `pytest-cov` threshold (start at the current level, ratchet upward).
    - `mypy` on builder/runner (start permissive, tighten new code).
    - Component tests for every bug fixed in Stage 1.
-   - Add a lightweight OS matrix for Python unit tests; keep full E2E on PR/nightly.
+   - Add a lightweight OS matrix for Python unit tests; keep full E2E on PRs.
 6. **Supply chain (`TD-047`).**
    - Pin Miniforge and verify checksums; pin GitHub Actions by SHA or major tag.
 7. **Logging/memory (`TD-034`, `TD-038`).**
@@ -325,7 +325,7 @@ legacy tag until the TypeScript core/Snakemake CLI parity tests pass.
 ### Exit criteria
 
 - A clean machine can build and run the quickstart on macOS, Linux and Windows.
-- Nightly and tagged releases succeed from the same commit.
+- Tagged releases succeed from the same commit.
 - No critical/high dependency advisories in the shipped dependency set.
 - Snakemake v9 has passed the parity gate and is the default; v8 remains a
   documented fallback until the next minor, and v7 is unsupported.

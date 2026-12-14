@@ -111,7 +111,7 @@ been removed from the application path. The v2 core owns the contract locally.
 │       ├── NodeMap/scene/    # graph engine (connect, serialise, scene I/O)
 │       └── api.ts, types.ts  # GENERATED COPIES from electron-app
 ├── docs/                     # Sphinx sources
-└── .github/workflows/        # reusable CI + nightly/publish pipelines
+└── .github/workflows/        # reusable CI + publish pipelines
 ```
 
 ## 3. Runtime architecture in one page
@@ -356,11 +356,11 @@ identical (`TD-019`).
    git tag v0.5.0
    git push --tags
    ```
-4. The `Publish` workflow (`v*` tags) builds Ubuntu 24.04, Windows 2022 and
-   macOS, runs post-build tests, signs macOS and creates a **draft** GitHub
-   release. macOS notarization runs only when the `APPLE_NOTARIZE` secret is
-   `true` and the Apple Developer agreement is current.
-   Publish the draft manually after smoke-testing the artifacts.
+4. The `Publish` workflow (`v*` tags) builds Ubuntu 24.04 and Windows 2022,
+   runs post-build tests and creates a **draft** GitHub release. macOS remains
+   covered by the post-build test matrix but is not published as a release
+   binary; macOS users build from source. Publish the draft manually after
+   smoke-testing the artifacts.
 
 Cut release/publish tags from canonical upstream after the release PR is
 merged and the full multi-OS suite passes. The `Publish` workflow creates a

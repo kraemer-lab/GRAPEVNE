@@ -1006,7 +1006,7 @@ source (include/symlink the other) and add this review set to the README.
 
 - `madge` now analyses 120 files (TD-012); `electron-app` lint reports real findings.
 - Main CI runs Python tests only on Ubuntu; the reusable Node job runs on Ubuntu.
-- Post-build E2E runs on all three OSes but is heavy and only on PRs/nightly.
+- Post-build E2E runs on all three OSes but is heavy and only on PRs.
 - No coverage threshold; no dependency/security scanning.
 - Actions such as `actions/cache@v3` and `lychee-action@v1` are old.
 
