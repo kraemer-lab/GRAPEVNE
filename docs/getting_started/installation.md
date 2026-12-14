@@ -2,7 +2,7 @@
 
 ## Download
 
-You can download the latest version of GRAPVEVNE for your platform from
+You can download the latest version of GRAPEVNE for Windows or Linux from
 [github releases](https://github.com/kraemer-lab/GRAPEVNE/releases) and get started straight away:
 
 <div style="text-align: center; margin-bottom: 20px;">
@@ -10,6 +10,13 @@ You can download the latest version of GRAPVEVNE for your platform from
     Download GRAPEVNE
     </a>
 </div>
+
+```{note}
+macOS release binaries are not currently published. macOS users should build
+GRAPEVNE from source using the developer build instructions below. macOS is
+still covered by the test matrix, but the resulting app is a local development
+build and is not signed or notarized for distribution.
+```
 
 For Windows users, ensure you have [PowerShell](https://learn.microsoft.com/en-us/powershell/), which comes pre-installed as standard on most modern versions of Windows.
 

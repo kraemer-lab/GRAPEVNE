@@ -61,6 +61,9 @@ This is a pre-1.0 release and intentionally breaks v1 compatibility.
 
 ### Known limitations
 
+- macOS release binaries are not published for 0.5.0. macOS remains covered by
+  the CI test matrix, but macOS users should build from source; the resulting
+  development build is not signed or notarized for distribution.
 - Real GISAID data is not distributed. The DTA scene uses a synthetic
   GISAID-format fixture for validation; a real GISAID run remains a follow-up
   verification item.

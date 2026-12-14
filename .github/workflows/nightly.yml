@@ -38,12 +38,5 @@ jobs:
       os: windows-2022
     secrets: inherit
 
-  build_macos:
-    name: Build macOS
-    needs: [check]
-    if: needs.check.outputs.last_sha != github.sha
-    permissions: write-all
-    uses: ./.github/workflows/nightly_build.yml
-    with:
-      os: macos-latest
-    secrets: inherit
+  # macOS remains covered by postbuildchecks.yml, but nightly release
+  # artifacts are not published for macOS.

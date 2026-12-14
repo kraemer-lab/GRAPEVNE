@@ -28,10 +28,5 @@ jobs:
       os: windows-2022
     secrets: inherit
 
-  build_macos:
-    name: Build macOS
-    permissions: write-all
-    uses: ./.github/workflows/publish_build.yml
-    with:
-      os: macos-latest
-    secrets: inherit
+  # macOS is tested by postbuildchecks.yml, but release binaries are not
+  # published until signing/notarization can be maintained.
