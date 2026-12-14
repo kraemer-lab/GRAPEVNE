@@ -23,6 +23,7 @@ jobs:
       - name: Lychee (link checker)
         uses: lycheeverse/lychee-action@v1
         with:
-          # Check all markdown, html and reStructuredText files in repo (default)
-          args: --base . --verbose --no-progress './**/*.md' './**/*.html' './**/*.rst'
+          # Check all markdown, html and reStructuredText files in repo (default).
+          # The UC Davis GADM host intermittently stalls on large ZIP responses.
+          args: --base . --verbose --no-progress --exclude 'https://geodata\.ucdavis\.edu/.*' './**/*.md' './**/*.html' './**/*.rst'
           fail: true

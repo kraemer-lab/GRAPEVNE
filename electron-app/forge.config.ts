@@ -36,7 +36,7 @@ module.exports = {
       /^\/postbuild_tests/,
     ],
     extraResource: [
-      './resources/grapevne_helper.py',
+      './resources/micromamba',
     ],
     icon: "images/icon",
     ...codesignConfig(),
@@ -92,6 +92,13 @@ module.exports = {
         buildPath,
         { recursive: true }
       );
+      for (const folder of ["dist", "schema", "runtime"]) {
+        fs.cpSync(
+          path.join(__dirname, "../core", folder),
+          path.join(buildPath, "core", folder),
+          { recursive: true }
+        );
+      }
     },
     /* node-pty python links out-of-module
      * Believed to be a node-gyp issue; this is a workaround which removes the offending

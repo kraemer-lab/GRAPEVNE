@@ -119,7 +119,7 @@ export const GithubMenu = ({ repo, branch }: GithubMenuProps) => {
         repo: repo,
       },
     };
-    const response_tracked = await settingsAPI.GithubGetRepoStatus(query_tracked);
+    const response_tracked = await settingsAPI.GithubGetTrackedFileChanges(query_tracked);
     const result_tracked = response_tracked['body'] as ghTrackedProps;
     setGhTracked(result_tracked);
 
@@ -130,7 +130,7 @@ export const GithubMenu = ({ repo, branch }: GithubMenuProps) => {
         repo: repo,
       },
     };
-    const response_untracked = await settingsAPI.GithubGetRepoStatus(query_untracked);
+    const response_untracked = await settingsAPI.GithubGetUntrackedFiles(query_untracked);
     const result_untracked = response_untracked['body'] as ghUntrackedProps;
     setGhUntracked(result_untracked);
 
@@ -233,7 +233,7 @@ export const GithubMenu = ({ repo, branch }: GithubMenuProps) => {
           {ghIndicator === 'up-to-date' && (
             <Tooltip title={ghStatus.message}>
               <GitHubIcon
-                style={{ color: '#424242' }}
+                sx={{ color: 'text.secondary' }}
                 onClick={() => {
                   RefreshGhStatus();
                 }}
@@ -250,12 +250,12 @@ export const GithubMenu = ({ repo, branch }: GithubMenuProps) => {
           )}
           {ghIndicator === 'modified' && (
             <Tooltip title={ghStatus.message}>
-              <GitHubIcon style={{ color: 'orange' }} />
+              <GitHubIcon sx={{ color: 'warning.main' }} />
             </Tooltip>
           )}
           {ghStatus.status === 'error' && (
             <Tooltip title={ghStatus.message}>
-              <GitHubIcon style={{ color: 'red' }} />
+              <GitHubIcon sx={{ color: 'error.main' }} />
             </Tooltip>
           )}
         </IconButton>

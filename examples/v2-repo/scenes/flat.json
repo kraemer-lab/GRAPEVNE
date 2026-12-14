@@ -1,0 +1,56 @@
+{
+  "schema_version": 2,
+  "lockfile": "grapevne.lock.json",
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "source",
+      "name": "Touch",
+      "source": {
+        "type": "local",
+        "repo": "test-repo",
+        "manifest_version": 2,
+        "path": "modules/Tutorial/touch",
+        "ref": {
+          "kind": "branch",
+          "value": "main"
+        }
+      },
+      "config": "config/touch.yaml",
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "n1",
+      "type": "module",
+      "name": "Copy run",
+      "source": {
+        "type": "local",
+        "repo": "test-repo",
+        "manifest_version": 2,
+        "path": "modules/Tutorial/copy_run",
+        "ref": {
+          "kind": "branch",
+          "value": "main"
+        }
+      },
+      "config": "config/copy_run.yaml",
+      "position": {
+        "x": 250,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "source": "n0",
+      "target": "n1",
+      "sourceHandle": "Out",
+      "targetHandle": "in"
+    }
+  ],
+  "groups": []
+}

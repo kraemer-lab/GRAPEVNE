@@ -1,11 +1,12 @@
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import Accordion from '@mui/material/Accordion';
-import AccordionDetails from '@mui/material/AccordionDetails';
-import AccordionSummary from '@mui/material/AccordionSummary';
-import Grid from '@mui/material/GridLegacy';
-import Paper from '@mui/material/Paper';
-import Typography from '@mui/material/Typography';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import React from 'react';
+
+import FolderOpenIcon from '@mui/icons-material/FolderOpen';
+import PageHeader from 'components/layout/PageHeader';
+import SectionCard from 'components/layout/SectionCard';
+import { newmoduleLoad } from 'redux/actions';
+import { useAppDispatch } from 'redux/store/hooks';
 
 import ModuleCommands from './components/Commands';
 import ModuleDocString from './components/DocString';
@@ -18,98 +19,87 @@ import ModuleParameters from './components/Parameters';
 import ModulePayloadResources from './components/PayloadResources';
 import ModulePayloadScripts from './components/PayloadScripts';
 
-interface SectionProps {
-  children: React.ReactNode;
-  style?: React.CSSProperties;
-}
-
-const Section = (props: SectionProps) => {
-  return (
-    <Grid item xs={8}>
-      <Paper
-        sx={{
-          padding: 2,
-          display: 'flex',
-          flexDirection: 'column',
-          rowGap: 1,
-          width: '100%',
-          ...props.style,
-        }}
-      >
-        {props.children}
-      </Paper>
-    </Grid>
-  );
-};
-
-interface CollapsibleSectionProps {
-  title: string;
-  children: React.ReactNode;
-  defaultExpanded?: boolean;
-}
-
-const CollapsibleSectionDefaults = {
-  defaultExpanded: true,
-};
-
-const CollapsibleSection = (props: CollapsibleSectionProps) => {
-  return (
-    <Grid item xs={8}>
-      <Accordion defaultExpanded={props.defaultExpanded}>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography variant="h6">{props.title}</Typography>
-        </AccordionSummary>
-        <AccordionDetails>{props.children}</AccordionDetails>
-      </Accordion>
-    </Grid>
-  );
-};
-
-CollapsibleSection.defaultProps = CollapsibleSectionDefaults;
+const displayAPI = window.displayAPI;
 
 const ModuleEditor = () => {
+  const dispatch = useAppDispatch();
+
+  const openExisting = async () => {
+    const folders = await displayAPI.SelectFolder('');
+    if (folders.length > 0) dispatch(newmoduleLoad(folders[0]));
+  };
+
   return (
-    <Grid container spacing={1} alignItems="center" justifyContent="center">
-      <CollapsibleSection title="Repository">
-        <ModuleNameAndRepo />
-      </CollapsibleSection>
-
-      <CollapsibleSection title="Description">
-        <ModuleDocString />
-      </CollapsibleSection>
-
-      <CollapsibleSection title="Input files">
-        <ModuleInputs />
-      </CollapsibleSection>
-
-      <CollapsibleSection title="Output files">
-        <ModuleOutputs />
-      </CollapsibleSection>
-
-      <CollapsibleSection title="Parameters">
-        <ModuleParameters />
-      </CollapsibleSection>
-
-      <CollapsibleSection title="Environment">
-        <ModuleEnvironment />
-      </CollapsibleSection>
-
-      <CollapsibleSection title="Scripts">
-        <ModulePayloadScripts />
-      </CollapsibleSection>
-
-      <CollapsibleSection title="Resources">
-        <ModulePayloadResources />
-      </CollapsibleSection>
-
-      <CollapsibleSection title="Commands">
-        <ModuleCommands />
-      </CollapsibleSection>
-
-      <Section>
-        <ModuleBuild />
-      </Section>
-    </Grid>
+    <Box sx={{ height: '100%', overflowY: 'auto' }}>
+      <Box
+        sx={{
+          maxWidth: 1100,
+          mx: 'auto',
+          px: { xs: 2, md: 3 },
+          py: { xs: 2, md: 3 },
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 2,
+        }}
+      >
+        <PageHeader
+          title="Module editor"
+          description="Create a module from scratch or open an existing local v2 module for editing."
+          actions={
+            <Button
+              id="btnNewModuleLoad"
+              variant="outlined"
+              startIcon={<FolderOpenIcon />}
+              onClick={openExisting}
+            >
+              Open existing module
+            </Button>
+          }
+        />
+        <SectionCard
+          title="Identity and destination"
+          description="Name the module and choose where it will be written."
+        >
+          <ModuleNameAndRepo />
+        </SectionCard>
+        <SectionCard title="Description" description="Explain what the module does and how to use it.">
+          <ModuleDocString />
+        </SectionCard>
+        <SectionCard
+          title="Interface"
+          description="Define input ports, input files and generated outputs."
+        >
+          <ModuleInputs />
+          <Box sx={{ mt: 3 }}>
+            <ModuleOutputs />
+          </Box>
+        </SectionCard>
+        <SectionCard
+          title="Parameters"
+          description="Default parameter values exported with the module."
+        >
+          <ModuleParameters />
+        </SectionCard>
+        <SectionCard
+          title="Environment"
+          description="Optional conda environment and package search."
+        >
+          <ModuleEnvironment />
+        </SectionCard>
+        <SectionCard title="Payload" description="Scripts and resources copied into the module.">
+          <ModulePayloadScripts />
+          <Box sx={{ mt: 3 }}>
+            <ModulePayloadResources />
+          </Box>
+        </SectionCard>
+        <SectionCard title="Command" description="The command executed by the generated Snakemake rule.">
+          <ModuleCommands />
+        </SectionCard>
+        <SectionCard title="Build" description="Validate the configuration and write the module.">
+          <ModuleBuild />
+        </SectionCard>
+      </Box>
+    </Box>
   );
 };
 

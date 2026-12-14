@@ -1,0 +1,19 @@
+configfile: "config/config.yaml"
+
+from grapevne_helper import Grapevne
+
+gv = Grapevne(config)
+
+rule all:
+    input:
+        gv.output("out", "data.csv")
+
+rule touch:
+    output:
+        gv.output("out", "data.csv")
+    log:
+        "logs/touch.log"
+    conda:
+        "envs/env.yaml"
+    shell:
+        "touch {output}"

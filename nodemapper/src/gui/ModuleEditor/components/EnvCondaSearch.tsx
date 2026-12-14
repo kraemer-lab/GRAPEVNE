@@ -3,7 +3,6 @@ import TuneIcon from '@mui/icons-material/Tune';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
-import Grid from '@mui/material/GridLegacy';
 import IconButton from '@mui/material/IconButton';
 import LinearProgress from '@mui/material/LinearProgress';
 import Paper from '@mui/material/Paper';
@@ -121,27 +120,24 @@ const Settings = ({ handleShowSettings }: ISettings) => {
         onChange={(e) => onEditChange(e.target.value)}
         sx={{ width: '100%' }}
       />
-      <Grid id="newmodule-conda-channels-container" container spacing={1}>
+      <Box id="newmodule-conda-channels-container" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
         {channels.length === 0 && (
-          <Grid item>
-            <Typography variant="body2" gutterBottom>
-              No channels specified (using defaults)
-            </Typography>
-          </Grid>
+          <Typography variant="body2" gutterBottom>
+            No channels specified (using defaults)
+          </Typography>
         )}
         {channels.map((channel) => (
-          <Grid item key={channel}>
-            <Chip
-              label={channel}
-              color="primary"
-              variant="outlined"
-              onDelete={() => handleDelete(channel)}
-            />
-          </Grid>
+          <Chip
+            key={channel}
+            label={channel}
+            color="primary"
+            variant="outlined"
+            onDelete={() => handleDelete(channel)}
+          />
         ))}
-      </Grid>
-      <Button variant="contained" onClick={handleShowSettings}>
-        CLOSE
+      </Box>
+      <Button variant="outlined" onClick={handleShowSettings}>
+        Close
       </Button>
     </Paper>
   );

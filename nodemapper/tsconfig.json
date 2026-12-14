@@ -12,7 +12,11 @@
       {
         "name": "typescript-plugin-css-modules"
       }
-    ]
+    ],
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
   },
-  "include": ["src"]
+  "include": [
+    "src"
+  ]
 }

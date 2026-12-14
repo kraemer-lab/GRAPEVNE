@@ -1,0 +1,20 @@
+schema_version: 2
+kind: module
+name: pipeline
+title: Pipeline
+version: 1.0.0
+description: Composite module wrapping the copy_run module.
+scene: scene.json
+ports:
+  - ref: in
+    label: Input
+    mapping:
+      node: copy
+      port: in
+outputs:
+  - ref: out
+    namespace: out
+    label: Result
+    mapping:
+      node: copy
+entrypoint: workflow/Snakefile

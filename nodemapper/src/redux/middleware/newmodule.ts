@@ -1,5 +1,9 @@
 import { Query } from 'api';
-import { newmoduleEnvCondaSearchUpdatePackageList, newmoduleUpdateResult } from 'redux/actions';
+import {
+  newmoduleEnvCondaSearchUpdatePackageList,
+  newmoduleUpdateConfig,
+  newmoduleUpdateResult,
+} from 'redux/actions';
 import { IState } from 'redux/reducers';
 
 const newmoduleAPI = window.newmoduleAPI;
@@ -18,6 +22,10 @@ export const newmoduleMiddleware = ({ getState, dispatch }) => {
 
         case 'newmodule/build':
           Build(state.newmodule, dispatch);
+          break;
+
+        case 'newmodule/load':
+          Load(action.payload, dispatch);
           break;
 
         case 'newmodule/validate':
@@ -39,6 +47,16 @@ export const newmoduleMiddleware = ({ getState, dispatch }) => {
       return next(action);
     };
   };
+};
+
+const Load = async (folder: string, dispatch) => {
+  const response = await newmoduleAPI.Load({ query: 'newmodule/load', data: { folder } });
+  if (response['returncode'] !== 0) {
+    alert(`Loading module failed:\n${response['body']?.['msg'] ?? 'Unknown error'}`);
+    return;
+  }
+  dispatch(newmoduleUpdateConfig(response['body']['config']));
+  dispatch(newmoduleUpdateResult({ folder: response['body']['folder'], building: false }));
 };
 
 // -------------------------------------------------------------------------------------

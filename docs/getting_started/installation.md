@@ -13,15 +13,19 @@ You can download the latest version of GRAPVEVNE for your platform from
 
 For Windows users, ensure you have [PowerShell](https://learn.microsoft.com/en-us/powershell/), which comes pre-installed as standard on most modern versions of Windows.
 
-GRAPEVNE comes with all of the necessary software to build and launch workflows, including [Python](https://www.python.org/), [Snakemake](https://snakemake.github.io/) and mamba (we use [miniforge](https://github.com/conda-forge/miniforge)). To launch workflows outside of GRAPEVNE you will need these dependencies to be installed on your system.
+GRAPEVNE includes a bundled [micromamba](https://mamba.readthedocs.io/) runtime. On the first workflow run (or from **Settings → Workflow runtime**) GRAPEVNE creates a pinned [Snakemake](https://snakemake.github.io/) v9 environment under your user data directory. This first run needs an internet connection because Snakemake and its conda dependencies are downloaded from `conda-forge` and `bioconda`; later runs use the prepared environment. You do not need to install Python, Snakemake or conda separately to use GRAPEVNE.
+
+To launch exported workflows outside of GRAPEVNE you will need your own Snakemake/conda installation.
+
+Native Windows is supported for portable and Python-based modules. Modules that shell out to Unix-only tools may require WSL or a portable rewrite; WSL integration is not part of the current release.
 
 ## Developer build
 
 GRAPEVNE comes with a dev container (located in `.devcontainer`).
 
 For manual builds you will need to have the following dependencies installed:
-- [Python 3.13](https://www.python.org/) and the [uv](https://github.com/astral-sh/uv) package manager
-- [Nodejs 22](https://nodejs.org/en) and the [yarn 4](https://yarnpkg.com/) package manager
+- [Node.js 24 LTS](https://nodejs.org/en) and the [Yarn 4](https://yarnpkg.com/) package manager (managed with `corepack`)
+- Python 3.13 is only needed if you are building the documentation or running the standalone Snakemake CI checks
 
 To build locally, clone the GRAPEVNE repository and run the build script:
 

@@ -1,8 +1,8 @@
-import Box from '@mui/material/Box';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
-import Typography from '@mui/material/Typography';
 import React from 'react';
+
+import FormRow from 'components/layout/FormRow';
 
 interface IItem {
   label: string;
@@ -11,42 +11,23 @@ interface IItem {
 
 interface IInputItem {
   id: string;
-  type?: string;
   label: string;
   value: string;
   list: IItem[];
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  labelWidth: string;
+  helper?: React.ReactNode;
 }
 
-const SelectItem = ({ id, type, label, value, list, onChange, labelWidth }: IInputItem) => {
-  if (type === undefined) {
-    type = 'text';
-  }
-  return (
-    <Box
-      style={{
-        display: 'flex',
-        gap: '10px',
-        flexDirection: 'row',
-      }}
-    >
-      <Box
-        style={{
-          width: labelWidth,
-          textAlign: 'right',
-          alignSelf: 'center',
-        }}
-      >
-        <Typography variant="body1">{label}</Typography>
-      </Box>
-      <Select defaultValue={value} onChange={onChange} style={{ width: '100%' }} size="small">
-        {list.map((item) => (
-          <MenuItem value={item.value}>{item.label}</MenuItem>
-        ))}
-      </Select>
-    </Box>
-  );
-};
+const SelectItem = ({ id, label, value, list, onChange, helper }: IInputItem) => (
+  <FormRow label={label} htmlFor={id} helper={helper}>
+    <Select id={id} value={value} onChange={onChange} fullWidth>
+      {list.map((item) => (
+        <MenuItem key={item.value} value={item.value}>
+          {item.label}
+        </MenuItem>
+      ))}
+    </Select>
+  </FormRow>
+);
 
 export default SelectItem;

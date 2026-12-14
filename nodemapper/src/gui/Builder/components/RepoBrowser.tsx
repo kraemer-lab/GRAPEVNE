@@ -15,7 +15,6 @@ import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import Divider from '@mui/material/Divider';
 import FormControl from '@mui/material/FormControl';
-import Grid from '@mui/material/GridLegacy';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Paper from '@mui/material/Paper';
@@ -156,41 +155,41 @@ const RepoBrowser = () => {
     >
       <Stack direction="column" sx={{ height: '100%' }}>
         <Paper sx={{ p: 1 }}>
-          <Grid container spacing={0}>
-            <Grid item xs={8}>
-              <TextField
-                id="repo-filter-freetext"
-                name="repo-filter-freetext"
-                placeholder="Search"
-                value={filterFreetext}
-                onChange={onChangeFilterFreetext}
-                variant="outlined"
-                size="small"
-                fullWidth
-              />
-            </Grid>
-            <Grid item xs={2}>
-              <Button
-                variant="outlined"
-                onClick={() => setShowSearchOptions(!showSearchOptions)}
-                sx={{ height: '100%', minWidth: '5px' }}
-                fullWidth
-              >
-                <FontAwesomeIcon icon={faEllipsisVertical} />
-              </Button>
-            </Grid>
-            <Grid item xs={2}>
-              <Button
-                id="btnBuilderGetModuleList"
-                variant="outlined"
-                sx={{ height: '100%', minWidth: '5px' }}
-                onClick={btnGetModuleList}
-                fullWidth
-              >
-                <RefreshIcon />
-              </Button>
-            </Grid>
-          </Grid>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1fr) 40px 40px',
+              gap: 0.5,
+            }}
+          >
+            <TextField
+              id="repo-filter-freetext"
+              name="repo-filter-freetext"
+              placeholder="Search modules"
+              value={filterFreetext}
+              onChange={onChangeFilterFreetext}
+              variant="outlined"
+              size="small"
+              fullWidth
+            />
+            <Button
+              aria-label="Repository filters"
+              variant="outlined"
+              onClick={() => setShowSearchOptions(!showSearchOptions)}
+              sx={{ minWidth: 40, px: 0 }}
+            >
+              <FontAwesomeIcon icon={faEllipsisVertical} />
+            </Button>
+            <Button
+              id="btnBuilderGetModuleList"
+              aria-label="Refresh modules"
+              variant="outlined"
+              sx={{ minWidth: 40, px: 0 }}
+              onClick={btnGetModuleList}
+            >
+              <RefreshIcon />
+            </Button>
+          </Box>
           {showSearchOptions && (
             <Box
               p={1}

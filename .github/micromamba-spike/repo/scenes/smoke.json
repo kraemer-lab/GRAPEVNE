@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "nodes": [
+    {
+      "id": "python_smoke",
+      "type": "source",
+      "name": "Python smoke",
+      "source": {
+        "type": "local",
+        "repo": "micromamba-spike",
+        "manifest_version": 2,
+        "path": "modules/Spike/python_smoke",
+        "ref": { "kind": "branch", "value": "main" }
+      },
+      "config": {}
+    }
+  ],
+  "edges": [],
+  "groups": []
+}

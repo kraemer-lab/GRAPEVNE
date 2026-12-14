@@ -1,20 +1,65 @@
 import { app, BrowserWindow, ipcMain, IpcMainInvokeEvent } from 'electron';
-import * as os from 'node:os';
 import * as pty from 'node-pty';
+import * as os from 'node:os';
 import path from 'path';
 import * as handles from './handles';
 
 type Event = IpcMainInvokeEvent;
 type Query = Record<string, unknown>;
 
-  const shell = os.platform() === 'win32' ? 'powershell.exe' : process.env.SHELL || 'bash';
-  let ptyProcess = pty.spawn(shell, [], {
+let ptyProcess: pty.IPty | null = null;
+let ptyDataSubscription: { dispose: () => void } | null = null;
+
+const liveWindow = (): BrowserWindow | null =>
+  BrowserWindow.getAllWindows().find((window) => !window.isDestroyed()) ?? null;
+
+const stopPty = () => {
+  if (ptyDataSubscription) {
+    try {
+      ptyDataSubscription.dispose();
+    } catch (err) {
+      console.warn('Ignoring error disposing pty listener:', err);
+    }
+    ptyDataSubscription = null;
+  }
+  if (ptyProcess) {
+    try {
+      ptyProcess.kill();
+    } catch (err) {
+      console.warn('Ignoring error when killing pty:', err);
+    }
+    ptyProcess = null;
+  }
+};
+
+const ensurePty = (): pty.IPty => {
+  if (ptyProcess) return ptyProcess;
+  const isWindows = os.platform() === 'win32';
+  const shell = isWindows ? 'powershell.exe' : '/bin/sh';
+  const args = isWindows ? ['-NoLogo', '-NoProfile'] : [];
+  ptyProcess = pty.spawn(shell, args, {
     name: 'xterm-color',
     cols: 80,
-    rows: 5,
-    cwd: process.env.HOME,
-    env: process.env,
+    rows: 24,
+    cwd: app.getPath('home'),
+    env: {
+      ...process.env,
+      GRAPEVNE_TERMINAL: '1',
+    },
   });
+  ptyDataSubscription = ptyProcess.onData((data) => {
+    const win = liveWindow();
+    if (win) win.webContents.send('terminal/receive-data', data.replace(/\r?\n/g, '\r\n'));
+  });
+  ptyProcess.onExit(() => {
+    if (ptyDataSubscription) {
+      ptyDataSubscription.dispose();
+      ptyDataSubscription = null;
+    }
+    ptyProcess = null;
+  });
+  return ptyProcess;
+};
 
 // Create electon window
 const createWindow = () => {
@@ -23,12 +68,23 @@ const createWindow = () => {
     height: 768,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
-      nodeIntegration: true,
+      nodeIntegration: false,
+      contextIsolation: true,
     },
     show: false,
     icon: 'images/icon.png',
   });
   if (app.isPackaged) {
+    win.webContents.session.webRequest.onHeadersReceived((details, callback) => {
+      callback({
+        responseHeaders: {
+          ...details.responseHeaders,
+          'Content-Security-Policy': [
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://codeload.github.com; object-src 'none'; base-uri 'self'; form-action 'none'",
+          ],
+        },
+      });
+    });
     win.loadFile('index.html'); //prod
   } else {
     win.loadURL('http://localhost:5001'); //dev
@@ -38,14 +94,14 @@ const createWindow = () => {
   const downloadpath = app.commandLine.getSwitchValue('downloadpath');
   if (downloadpath) {
     const ses = win.webContents.session;
-    // eslint-disable-next-line no-unused-vars
-    ses.on('will-download', (event, item) => {
+    ses.on('will-download', (_event, item) => {
       // Set the save path, which bypasses the save dialog
       item.setSavePath(path.join(downloadpath, item.getFilename()));
     });
   }
   const fullscreen = app.commandLine.hasSwitch('fullscreen');
-  fullscreen ? win.maximize() : win.show();
+  if (fullscreen) win.maximize();
+  else win.show();
 
   return win;
 };
@@ -65,7 +121,12 @@ app.whenReady().then(() => {
   ////////////////////////
 
   const terminal_sendData = (data: string) => {
-    ptyProcess.write(data);
+    if (!data) return;
+    try {
+      ensurePty().write(data);
+    } catch (err) {
+      console.warn('Ignoring terminal write error:', err);
+    }
   };
   const clearline =
     os.platform() === 'win32'
@@ -78,17 +139,23 @@ app.whenReady().then(() => {
   ipcMain.on('terminal/send-data', (event, data: string) => {
     terminal_sendData(data);
   });
-  const sendPtyData = (data: string) => {
-    win.webContents.send('terminal/receive-data', data.replace(/\r?\n/g, '\r\n'));
-  };
-  ptyProcess.onData(sendPtyData);
+
+  ipcMain.handle('terminal/start', () => {
+    try {
+      ensurePty();
+      return { query: 'terminal/start', body: {}, returncode: 0 };
+    } catch (err) {
+      return { query: 'terminal/start', body: { msg: String(err) }, returncode: 1 };
+    }
+  });
 
   /////////////////////////////
   // Setup logging to front-end
   /////////////////////////////
 
   const sendLogData = (data: string) => {
-    win.webContents.send('builder/log-event', data.replace(/\r?\n/g, '\r\n'));
+    const current = liveWindow();
+    if (current) current.webContents.send('builder/log-event', data.replace(/\r?\n/g, '\r\n'));
   };
 
   ////////////////////
@@ -98,6 +165,17 @@ app.whenReady().then(() => {
   const status_callback = (data: string) => sendLogData(data + '\r\n');
   const stdout_callback = (data: string) => sendLogData(data + '\r\n');
   const stderr_callback = (data: string) => sendLogData(data + '\r\n');
+
+  // Runtime
+  ipcMain.handle('runtime/status', () => handles.runtime_Status());
+  ipcMain.handle('runtime/ensure', () =>
+    handles.runtime_Ensure((line) => {
+      status_callback(line);
+      const current = liveWindow();
+      if (current) current.webContents.send('runtime/progress', line);
+    }),
+  );
+  ipcMain.handle('runtime/cancel', () => handles.runtime_Cancel());
 
   // Display
   ipcMain.handle('display/folderinfo', (event: Event, data: Query) =>
@@ -112,8 +190,9 @@ app.whenReady().then(() => {
 
   // Builder
   ipcMain.handle('builder/get-remote-modules', handles.builder_GetRemoteModules);
-  ipcMain.handle('builder/get-remote-module-config', handles.builder_GetRemoteModuleConfig);
-  ipcMain.handle('builder/get-module-config-files-list', handles.builder_GetModuleConfigFilesList);
+  ipcMain.handle('builder/get-module-scene', handles.builder_GetModuleScene);
+  ipcMain.handle('builder/save-module-scene', handles.builder_SaveModuleScene);
+  ipcMain.handle('builder/fork-module', handles.builder_ForkModule);
   ipcMain.handle('builder/build-as-module', (event: Event, data: Query) =>
     handles.builder_BuildAsModule(event, data, stderr_callback),
   );
@@ -127,49 +206,13 @@ app.whenReady().then(() => {
     handles.builder_CleanBuildFolder(event, data, status_callback),
   );
   ipcMain.handle('builder/open-results-folder', handles.builder_OpenResultsFolder);
-  ipcMain.handle('builder/get-file', (event: Event, filename: string) =>
-    handles.builder_GetFile(event, filename),
-  );
-  ipcMain.handle(
-    'builder/get-config-filename-from-snakefile',
-    (event: Event, data: Query | string) =>
-      handles.builder_GetConfigFilenameFromSnakefile(event, data),
-  );
   ipcMain.handle('builder/create-folder', (event: Event, folder: string) =>
     handles.builder_CreateFolder(event, folder),
   );
 
-  // Runner
-  ipcMain.handle('runner/build', (event: Event, data: Query) =>
-    handles.runner_Build(event, data, stderr_callback),
-  );
-  ipcMain.handle('runner/deleteresults', (event: Event, data: Query) =>
-    handles.runner_DeleteResults(event, data, stderr_callback),
-  );
-  ipcMain.handle('runner/lint', (event: Event, data: Query) =>
-    handles.runner_Lint(event, data, stderr_callback),
-  );
-  ipcMain.handle('runner/loadworkflow', (event: Event, data: Query) =>
-    handles.runner_LoadWorkflow(event, data, stderr_callback),
-  );
-  ipcMain.handle('runner/tokenize', (event: Event, data: Query) =>
-    handles.runner_Tokenize(event, data, stderr_callback),
-  );
-  ipcMain.handle('runner/tokenize_load', (event: Event, data: Query) =>
-    handles.runner_TokenizeLoad(event, data, stderr_callback),
-  );
-  ipcMain.handle('runner/jobstatus', (event: Event, data: Query) =>
-    handles.runner_JobStatus(event, data, stderr_callback),
-  );
-  ipcMain.handle('runner/launch', (event: Event, data: Query) =>
-    handles.runner_Launch(event, data, stderr_callback),
-  );
-  ipcMain.handle('runner/check-node-dependencies', (event: Event, data: Query) =>
-    handles.runner_CheckNodeDependencies(event, data, stderr_callback),
-  );
-
   // NewModule
   ipcMain.handle('newmodule/build', handles.newmodule_Build);
+  ipcMain.handle('newmodule/load', handles.newmodule_Load);
   ipcMain.handle('newmodule/env-conda-search', handles.newmodule_CondaSearch);
   ipcMain.handle('newmodule/open-module-folder', handles.newmodule_OpenModuleFolder);
 
@@ -213,13 +256,7 @@ app.whenReady().then(() => {
 });
 
 app.on('before-quit', () => {
-  if (ptyProcess) {
-    try {
-      ptyProcess.kill();
-    } catch (err) {
-      console.warn('Ignoring error when killing pty:', err);
-    }
-  }
+  stopPty();
 });
 
 app.on('will-quit', () => {

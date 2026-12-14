@@ -1,6 +1,5 @@
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
-import Grid from '@mui/material/GridLegacy';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -49,25 +48,22 @@ const InputPorts = () => {
           onChange={(e) => onEditChange(e.target.value)}
           sx={{ width: '100%' }}
         />
-        <Grid id="newmodule-ports-container" container spacing={1}>
+        <Box id="newmodule-ports-container" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
           {moduleConfig.ports.length === 0 && (
-            <Grid item>
-              <Typography variant="body2" gutterBottom>
-                No ports
-              </Typography>
-            </Grid>
+            <Typography variant="body2" gutterBottom>
+              No ports
+            </Typography>
           )}
           {moduleConfig.ports.map((port) => (
-            <Grid item key={port}>
-              <Chip
-                label={port}
-                color="primary"
-                variant="outlined"
-                onDelete={() => handleDelete(port)}
-              />
-            </Grid>
+            <Chip
+              key={port}
+              label={port}
+              color="primary"
+              variant="outlined"
+              onDelete={() => handleDelete(port)}
+            />
           ))}
-        </Grid>
+        </Box>
       </Stack>
     </Box>
   );

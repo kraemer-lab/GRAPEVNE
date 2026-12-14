@@ -7,6 +7,8 @@ corepack enable
 
 yarn
 yarn lint
-yarn madge
+yarn typecheck
 yarn build-storybook
 yarn test
+yarn audit
+node ../scripts/check-versions.mjs

@@ -1,0 +1,9 @@
+schema_version: 2
+name: micromamba-spike
+title: Micromamba spike
+description: Cross-platform Python-only module for runtime validation.
+maintainers:
+  - name: kraemer-lab
+modules:
+  - path: modules/Spike/python_smoke
+    version: 1.0.0

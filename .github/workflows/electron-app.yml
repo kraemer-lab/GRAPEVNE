@@ -13,17 +13,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.13"
-      - name: Install the latest version of uv
-        uses: astral-sh/setup-uv@v2
-      # setuptools needs to be available globally for the yarn build script
-      - name: Install setuptools
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install setuptools
+          node-version: 24
       - name: Run tests
         run: |
           ./build_deps.sh

@@ -1,0 +1,13 @@
+schema_version: 2
+name: test-repo
+title: Test repository
+description: Fixtures for the v2 core skeleton.
+maintainers:
+  - name: GRAPEVNE tests
+modules:
+  - path: modules/Tutorial/copy_run
+    version: 1.0.0
+  - path: modules/Tutorial/touch
+    version: 1.0.0
+  - path: modules/Tutorial/pipeline
+    version: 1.0.0

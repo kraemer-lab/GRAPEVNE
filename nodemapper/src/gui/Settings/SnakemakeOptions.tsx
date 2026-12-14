@@ -1,77 +1,43 @@
-import React from 'react';
-import { useAppDispatch, useAppSelector } from 'redux/store/hooks';
-
-import { settingsSelectSnakemakeBackend, settingsSetSnakemakeArgs } from 'redux/actions';
-
-import Box from '@mui/material/Box';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
+import React from 'react';
 
-const SnakemakeOptions: React.FC<{ labelWidth: string }> = ({ labelWidth }) => {
+import FormRow from 'components/layout/FormRow';
+import { settingsSelectSnakemakeBackend, settingsSetSnakemakeArgs } from 'redux/actions';
+import { useAppDispatch, useAppSelector } from 'redux/store/hooks';
+
+const SnakemakeOptions = () => {
   const dispatch = useAppDispatch();
   const snakemake_backend = useAppSelector((state) => state.settings.snakemake_backend);
   const snakemake_args = useAppSelector((state) => state.settings.snakemake_args);
 
-  const selectSnakemakeBackend = (value: string) => dispatch(settingsSelectSnakemakeBackend(value));
-  const SetSnakemakeArgs = (args: string) => dispatch(settingsSetSnakemakeArgs(args));
-
   return (
-    <Box>
-      <Typography variant="h6">Snakemake</Typography>
-      <Box
-        style={{
-          display: 'flex',
-          gap: '10px',
-          flexDirection: 'row',
-        }}
-      >
-        <Box
-          style={{
-            width: labelWidth,
-            textAlign: 'right',
-            alignSelf: 'center',
-          }}
-        >
-          <Typography variant="body1">Backend:</Typography>
-        </Box>
+    <>
+      <FormRow label="Backend" htmlFor="settings-snakemake-backend">
         <Select
-          defaultValue={snakemake_backend}
-          onChange={(e) => selectSnakemakeBackend(e.target.value)}
-          style={{ width: '100%' }}
-          size="small"
+          id="settings-snakemake-backend"
+          value={snakemake_backend}
+          onChange={(e) => dispatch(settingsSelectSnakemakeBackend(e.target.value))}
+          fullWidth
         >
-          <MenuItem value="builtin">Built-in (slower; no install required)</MenuItem>
-          <MenuItem value="system">System (requires snakemake and conda)</MenuItem>
+          <MenuItem value="builtin">Built-in bundled runtime</MenuItem>
+          <MenuItem value="system">System Snakemake</MenuItem>
         </Select>
-      </Box>
-      <Box
-        style={{
-          display: 'flex',
-          gap: '10px',
-          flexDirection: 'row',
-        }}
+      </FormRow>
+      <FormRow
+        label="Arguments"
+        htmlFor="inputBuilderSettingsSnakemakeArgs"
+        helper="Extra Snakemake CLI flags, for example --cores 4 --use-conda."
       >
-        <Box
-          style={{
-            width: labelWidth,
-            textAlign: 'right',
-            alignSelf: 'center',
-          }}
-        >
-          <Typography variant="body1">Arguments:</Typography>
-        </Box>
         <TextField
           id="inputBuilderSettingsSnakemakeArgs"
-          type="text"
           value={snakemake_args}
-          onChange={(e) => SetSnakemakeArgs(e.target.value)}
-          style={{ width: '100%' }}
-          size="small"
+          onChange={(e) => dispatch(settingsSetSnakemakeArgs(e.target.value))}
+          fullWidth
         />
-      </Box>
-    </Box>
+      </FormRow>
+    </>
   );
 };
 

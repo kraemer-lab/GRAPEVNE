@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { Build } from './newmodule';
+import { Build, LoadModule } from './newmodule';
 import {
   INewModuleStateConfig,
   INewModuleStateConfigFile,
@@ -20,9 +20,16 @@ test('Build', async () => {
   // Create a test repo folder
   const repo_folder = path.join(test_folder, 'test-repo');
   if (fs.existsSync(repo_folder)) fs.rmSync(repo_folder, { recursive: true, force: true });
-  const workflows_folder = path.join(repo_folder, 'workflows');
-  fs.mkdirSync(workflows_folder, { recursive: true });
-  expect(fs.existsSync(workflows_folder)).toBe(true);
+  fs.mkdirSync(path.join(repo_folder, 'modules'), { recursive: true });
+  fs.writeFileSync(
+    path.join(repo_folder, 'grapevne.repo.yaml'),
+    `schema_version: 2
+name: test-repo
+title: Test repository
+modules: []
+`,
+  );
+  expect(fs.existsSync(path.join(repo_folder, 'modules'))).toBe(true);
   // New module configuration
   const moduleConfig: INewModuleStateConfig = {
     name: 'test_name',
@@ -81,59 +88,76 @@ test('Build', async () => {
   // Create the new module
   await Build({ config: moduleConfig, build_settings: moduleBuildSettings });
   // Check that the module was created
-  const module_type = moduleConfig.ports.length > 0 ? 'modules' : 'sources';
   const module_folder = path.join(
-    workflows_folder,
+    repo_folder,
+    'modules',
     moduleConfig.project,
-    module_type,
     moduleConfig.foldername,
   );
   expect(fs.existsSync(module_folder)).toBe(true);
-  // Check that the module files were created and populated correctly
   const checkFile = (filename: string, expected_contents: string) => {
     expect(fs.existsSync(filename)).toBe(true);
     const contents = fs.readFileSync(filename, 'utf8');
     expect(contents.trim()).toBe(expected_contents.trim());
   };
-  // Check config file contents
   checkFile(
     path.join(module_folder, 'config', 'config.yaml'),
-    `ports:
-  - ref: test_port1
-    label: test_port1
-    namespace: test_port1
-  - ref: test_port2
-    label: test_port2
-    namespace: test_port2
-namespace: out
-params:
-  test_param: test_value
+    `test_param: test_value
 `,
   );
-  // Check resource file contents
   checkFile(
     path.join(module_folder, 'resources', 'test_resource_file'),
     `test_resource_file_contents`,
   );
-  // Check grapevne_helper file contents
-  checkFile(
-    path.join(module_folder, 'workflow', 'grapevne_helper.py'),
-    fs.readFileSync(path.join(resource_path, 'grapevne_helper.py'), 'utf8'),
-  );
-  // Check Snakefile file contents
-  checkFile(
-    path.join(module_folder, 'workflow', 'Snakefile'),
-    fs.readFileSync(path.join(test_files_folder, 'target_snakefile'), 'utf8'),
-  );
-  // Check environment file contents
   checkFile(path.join(module_folder, 'workflow', 'envs', 'env.yaml'), `test_env`);
-  // Check launch script contents
   checkFile(
     path.join(module_folder, 'workflow', 'scripts', 'test_script_file'),
     `test_script_file_contents`,
   );
+
+  const module_yaml = fs.readFileSync(path.join(module_folder, 'module.yaml'), 'utf8');
+  expect(module_yaml).toContain('schema_version: 2');
+  const manifest = fs.readFileSync(path.join(repo_folder, 'grapevne.repo.yaml'), 'utf8');
+  expect(manifest).toContain('path: modules/test_project/test_module');
+
+  const snakefile = fs.readFileSync(path.join(module_folder, 'workflow', 'Snakefile'), 'utf8');
+  expect(snakefile).toContain('from grapevne_helper import Grapevne');
+  expect(snakefile).toContain('gv.input("test_port1", "in1_filename")');
+  expect(snakefile).toContain('gv.output("out", "out_filename")');
+  expect(snakefile).toContain('gv.param("test_param")');
+  expect(snakefile).toContain('conda:');
+  expect(snakefile).toContain('"envs/env.yaml"');
+  expect(snakefile).toContain('test_command');
   // Remove the new module
   fs.rmSync(repo_folder, { recursive: true, force: true });
+});
+
+test('LoadModule restores a v2 module for editing', async () => {
+  const folder = path.resolve(
+    __dirname,
+    '..',
+    '..',
+    'examples',
+    'v2-repo',
+    'modules',
+    'Tutorial',
+    'copy_run',
+  );
+  const result = (await LoadModule({} as never, { data: { folder } })) as {
+    returncode: number;
+    body: Record<string, any>;
+  };
+  expect(result.returncode).toEqual(0);
+  const config = result.body.config as Record<string, any>;
+  expect(config.name).toEqual('copy_run');
+  expect(config.project).toEqual('Tutorial');
+  expect(config.ports).toEqual(['in']);
+  expect(config.input_files[0]).toMatchObject({ port: 'in', filename: 'data.csv' });
+  expect(config.output_files[0]).toMatchObject({ filename: 'data.csv' });
+  expect(config.command_directive).toEqual('shell');
+  expect(config.command).toContain('cp {input} {output}');
+  expect(config.params).toContain('input:');
+  expect(config.env).toContain('dependencies');
 });
 
 test('CondaSearch', async () => {

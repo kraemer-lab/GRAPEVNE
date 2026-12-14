@@ -1,13 +1,10 @@
 import Box from '@mui/material/Box';
 import React from 'react';
-import BuilderEngine from '../BuilderEngine';
 import NodeInfo from './NodeInfo';
 
 import {
   builderCheckNodeDependencies,
-  builderNodeDeselected,
-  builderSetEdges,
-  builderSetNodes,
+  builderOpenComposite,
   builderUpdateNodeInfoName,
 } from 'redux/actions';
 import { useAppDispatch, useAppSelector } from 'redux/store/hooks';
@@ -16,7 +13,6 @@ import { useTheme } from '@mui/material';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import TextField from '@mui/material/TextField';
-import { Edge, Node } from 'reactflow';
 
 interface ExpandProps {
   nodeinfo: Record<string, unknown>;
@@ -38,7 +34,7 @@ const ValidateButton = (props: ValidateButtonProps) => {
       id="btnBuilderValidate"
       className="btn"
       onClick={btnValidate}
-      variant="contained"
+      variant="outlined"
       size="small"
     >
       Validate
@@ -46,66 +42,31 @@ const ValidateButton = (props: ValidateButtonProps) => {
   );
 };
 
-const ExpandButton = (props: ExpandProps) => {
-  const [newnodes, setNewNodes] = React.useState({
-    nodes: [] as Node[],
-    edges: [] as Edge[],
-  });
+const OpenCompositeButton = (props: ExpandProps) => {
   const dispatch = useAppDispatch();
-  const nodes = useAppSelector((state) => state.builder.nodes);
-  const edges = useAppSelector((state) => state.builder.edges);
-  const edge_type = useAppSelector((state) => state.settings.edge_type);
-
-  const showExpand = useAppSelector((state) => state.builder.can_selected_expand);
-
-  const btnExpand = () => {
-    // Expand the selected node into it's constituent modules
-    const app = BuilderEngine.Instance;
-    const [nodes0, edges0] = app.ExpandNodeByName(
-      props.nodeinfo.name as string,
-      nodes,
-      edges,
-      edge_type,
-    );
-    console.log('newnodes', newnodes);
-    if (nodes0 !== null && nodes0 !== undefined) setNewNodes({ nodes: nodes0, edges: edges0 });
-  };
-
-  React.useEffect(() => {
-    if (newnodes.nodes.length > 0) {
-      // Ensure the expanded node is deselected (and no longer editable)
-      dispatch(builderSetNodes(newnodes.nodes));
-      dispatch(builderSetEdges(newnodes.edges));
-      dispatch(builderNodeDeselected());
-    }
-  }, [newnodes]);
-
-  if (showExpand) {
-    return (
-      <Button
-        id="btnBuilderExpand"
-        className="btn"
-        onClick={btnExpand}
-        variant="contained"
-        size="small"
-      >
-        Expand
-      </Button>
-    );
-  } else {
-    return null;
-  }
-};
-
-const PermitNodeExpand = (nodeinfo: Record<string, unknown>, nodes) => {
-  const app = BuilderEngine.Instance;
-  return app.CanNodeExpand(nodeinfo.name as string, nodes);
+  const nodeinfo = props.nodeinfo;
+  if (!nodeinfo.composite) return null;
+  return (
+    <Button
+      id="btnBuilderOpenComposite"
+      className="btn"
+      onClick={() => dispatch(builderOpenComposite(String(nodeinfo.id)))}
+      variant="contained"
+      size="small"
+    >
+      Open module
+    </Button>
+  );
 };
 
 const NodeInfoRenderer = () => {
   const dispatch = useAppDispatch();
   const nodeinfoStr = useAppSelector((state) => state.builder.nodeinfo);
-  const nodes = useAppSelector((state) => state.builder.nodes);
+  const activeTab = useAppSelector((state) =>
+    state.builder.tabs.find((tab) => tab.id === state.builder.activeTabId),
+  );
+  const readOnly = activeTab?.readonly ?? false;
+  const theme = useTheme();
 
   if (!nodeinfoStr) return null;
   const nodeinfo = JSON.parse(nodeinfoStr);
@@ -114,9 +75,6 @@ const NodeInfoRenderer = () => {
   const SetNodeName = (name: string) => {
     if (name && name !== nodeinfo.name) dispatch(builderUpdateNodeInfoName(name));
   };
-
-  // Get theme
-  const theme = useTheme();
 
   return (
     <Box
@@ -152,13 +110,14 @@ const NodeInfoRenderer = () => {
             disableUnderline: true,
           }}
           value={nodeinfo.name}
+          disabled={readOnly}
           onChange={(elem) => {
             SetNodeName(elem.target.value);
           }}
         />
-        <Box display="flex" flexDirection="row">
+        <Box display="flex" flexDirection="row" sx={{ gap: 0.75 }}>
           <ValidateButton nodename={nodeinfo.name} />
-          {PermitNodeExpand(nodeinfo, nodes) && <ExpandButton nodeinfo={nodeinfo} />}
+          <OpenCompositeButton nodeinfo={nodeinfo} />
         </Box>
       </Box>
       <Divider />

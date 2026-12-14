@@ -41,7 +41,7 @@ export const setNodeWorkflow = (
   return nodes.map((node) => {
     if (node.id === id) {
       const newnode = JSON.parse(JSON.stringify(node));
-      newnode.data.config.config = workflow;
+      newnode.data.config.config.config = workflow;
       return newnode;
     } else {
       return node;

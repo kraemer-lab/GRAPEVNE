@@ -1,6 +1,9 @@
 import BuilderEngine from 'gui/Builder/components/BuilderEngine';
+import { SceneToGraph } from 'NodeMap/scene/SceneGraph';
 
 import {
+  builderActivateSceneTab,
+  builderAddSceneTab,
   builderBuildInProgress,
   builderGetRemoteModules,
   builderLogEvent,
@@ -8,16 +11,18 @@ import {
   builderSetEdges,
   builderSetModulesLoading,
   builderSetNodes,
+  builderSetWorkflowParameters,
   builderUpdateModulesList,
   builderUpdateNodeInfo,
   builderUpdateStatusText,
   builderUpdateWorkdir,
 } from 'redux/actions';
 import { IState } from 'redux/reducers';
+import { IWorkflowParameter } from 'redux/types';
 
-import { Node } from 'NodeMap/scene/Flow';
 import { getNodeById, setNodeName, setNodeWorkflow } from 'gui/Builder/components/Flow';
 import { ExportAsPNG, ExportAsSVG } from 'gui/Builder/components/Flow/Export';
+import { Node } from 'NodeMap/scene/Flow';
 import { Edge } from 'reactflow';
 
 import { Query } from 'api';
@@ -25,7 +30,6 @@ import { IModulesList } from 'redux/reducers/builder';
 import { IRepo } from 'redux/reducers/settings';
 
 const builderAPI = window.builderAPI;
-const runnerAPI = window.runnerAPI;
 
 export const builderMiddleware = ({ getState, dispatch }) => {
   return (next) => {
@@ -45,12 +49,13 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchString: dispatch,
             snakemake_args: state.settings.snakemake_args,
             snakemake_backend: state.settings.snakemake_backend,
-            conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
+            workflow_parameters: state.builder.workflow_parameters,
+            localRepositories: LocalRepositoryRoots(state, state.builder.nodes),
             package_modules: false,
+            publish: false,
             nodes: state.builder.nodes,
             edges: state.builder.edges,
-            workflow_alerts: {}, // Don't pass alerts for module builds
           });
           break;
 
@@ -72,12 +77,13 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchString: dispatch,
             snakemake_args: state.settings.snakemake_args,
             snakemake_backend: state.settings.snakemake_backend,
-            conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
+            workflow_parameters: state.builder.workflow_parameters,
+            localRepositories: LocalRepositoryRoots(state, selected_nodes),
             package_modules: false,
+            publish: false,
             nodes: selected_nodes,
             edges: selected_edges,
-            workflow_alerts: {}, // Don't pass alerts for module builds
           });
           break;
 
@@ -90,12 +96,13 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchString: dispatch,
             snakemake_args: state.settings.snakemake_args,
             snakemake_backend: state.settings.snakemake_backend,
-            conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
+            workflow_parameters: state.builder.workflow_parameters,
+            localRepositories: LocalRepositoryRoots(state, state.builder.nodes),
             package_modules: false,
+            publish: false,
             nodes: state.builder.nodes,
             edges: state.builder.edges,
-            workflow_alerts: GetWorkflowAlerts(state.settings.workflow_alerts),
           });
           break;
 
@@ -108,12 +115,13 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchString: dispatch,
             snakemake_args: state.settings.snakemake_args,
             snakemake_backend: state.settings.snakemake_backend,
-            conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
+            workflow_parameters: state.builder.workflow_parameters,
+            localRepositories: [],
             package_modules: true,
+            publish: true,
             nodes: state.builder.nodes,
             edges: state.builder.edges,
-            workflow_alerts: GetWorkflowAlerts(state.settings.workflow_alerts),
           });
           break;
 
@@ -123,11 +131,11 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchString: dispatch,
             snakemake_args: state.settings.snakemake_args,
             snakemake_backend: state.settings.snakemake_backend,
-            conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
+            workflow_parameters: state.builder.workflow_parameters,
+            localRepositories: LocalRepositoryRoots(state, state.builder.nodes),
             nodes: state.builder.nodes,
             edges: state.builder.edges,
-            workflow_alerts: GetWorkflowAlerts(state.settings.workflow_alerts),
           });
           break;
 
@@ -138,11 +146,11 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchString: dispatch,
             snakemake_args: state.settings.snakemake_args,
             snakemake_backend: state.settings.snakemake_backend,
-            conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
+            workflow_parameters: state.builder.workflow_parameters,
+            localRepositories: LocalRepositoryRoots(state, state.builder.nodes),
             nodes: state.builder.nodes,
             edges: state.builder.edges,
-            workflow_alerts: GetWorkflowAlerts(state.settings.workflow_alerts),
           });
           break;
 
@@ -153,11 +161,11 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchString: dispatch,
             snakemake_args: state.settings.snakemake_args,
             snakemake_backend: state.settings.snakemake_backend,
-            conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
+            workflow_parameters: state.builder.workflow_parameters,
+            localRepositories: LocalRepositoryRoots(state, state.builder.nodes),
             nodes: state.builder.nodes,
             edges: state.builder.edges,
-            workflow_alerts: GetWorkflowAlerts(state.settings.workflow_alerts),
           });
           break;
 
@@ -173,9 +181,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             nodename: action.payload,
             nodes: state.builder.nodes,
             edges: state.builder.edges,
-            dispatchString: dispatch,
             dispatchNodeList: dispatch,
-            snakemake_backend: state.settings.snakemake_backend,
           });
           break;
 
@@ -202,6 +208,33 @@ export const builderMiddleware = ({ getState, dispatch }) => {
           UpdateNodeInfoKey({
             action: action,
             dispatch: dispatch,
+            nodeinfo: JSON.parse(state.builder.nodeinfo),
+            nodes: state.builder.nodes,
+          });
+          break;
+
+        case 'builder/update-workflow-parameter-references':
+          UpdateWorkflowParameterReferences({
+            action,
+            dispatch,
+            nodes: state.builder.nodes,
+          });
+          break;
+
+        case 'builder/bind-node-param':
+          UpdateNodeParamBinding({
+            action,
+            dispatch,
+            nodeinfo: JSON.parse(state.builder.nodeinfo),
+            nodes: state.builder.nodes,
+            param: (action.payload as { param?: string }).param,
+          });
+          break;
+
+        case 'builder/unbind-node-param':
+          UpdateNodeParamBinding({
+            action,
+            dispatch,
             nodeinfo: JSON.parse(state.builder.nodeinfo),
             nodes: state.builder.nodes,
           });
@@ -261,6 +294,8 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchString: dispatch,
             dispatchNodeList: dispatch,
             dispatchEdgeList: dispatch,
+            dispatchParameters: dispatch,
+            modules: state.builder.modules_list as unknown as Record<string, unknown>[],
           });
           break;
 
@@ -269,6 +304,23 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatch: dispatch,
             nodes: state.builder.nodes,
             edges: state.builder.edges,
+            parameters: state.builder.workflow_parameters,
+          });
+          break;
+
+        case 'builder/save-module-scene':
+          SaveModuleScene({ dispatch, state });
+          break;
+
+        case 'builder/fork-module':
+          ForkModule({ dispatch, state, destinationRepo: action.payload });
+          break;
+
+        case 'builder/open-composite':
+          OpenComposite({
+            nodeId: action.payload,
+            dispatch,
+            state,
           });
           break;
 
@@ -336,13 +388,65 @@ interface IBuildAs {
   dispatchString: TPayloadString;
   snakemake_args: string;
   snakemake_backend: string;
-  conda_backend: string;
   environment_variables: string;
   package_modules: boolean;
   nodes: Node[];
   edges: Edge[];
-  workflow_alerts: Query;
+  workflow_parameters: Record<string, unknown>;
+  localRepositories: string[];
+  publish: boolean;
 }
+
+const LocalRepositoryRoots = (state: IState, nodes: Node[]): string[] => {
+  const configured = state.settings.repositories
+    .filter((repository) => repository.active && repository.type === 'local')
+    .map((repository) => repository.repo);
+  const fromNodes = nodes
+    .map((node) => {
+      const entry = node.data.config as Record<string, unknown>;
+      const repo = entry.repo as Record<string, unknown> | undefined;
+      return repo?.type === 'local' ? repo.url : undefined;
+    })
+    .filter((value): value is string => typeof value === 'string');
+  return [...new Set([...configured, ...fromNodes])];
+};
+
+const GraphPayload = (
+  nodes: Node[],
+  edges: Edge[],
+  workflow_parameters: Record<string, unknown>,
+  localRepositories: string[],
+  publish: boolean,
+): { content: Record<string, unknown>; localRepositories: string[] } => {
+  const app = BuilderEngine.Instance;
+  const build_nodes = nodes.filter((node) => node.type !== 'group');
+  if (build_nodes.length === 0) throw new Error('Add at least one module before building.');
+  if (
+    build_nodes.some((node) => {
+      const entry = node.data.config as Record<string, unknown>;
+      return entry.source === undefined;
+    })
+  ) {
+    throw new Error('Only v2 modules with an explicit source can be built.');
+  }
+  if (publish) {
+    const local = build_nodes.find((node) => {
+      const source = (node.data.config as Record<string, unknown>).source as
+        | Record<string, unknown>
+        | undefined;
+      return source?.type !== 'github';
+    });
+    if (local) {
+      throw new Error(
+        `Publishing requires online modules. '${local.data.config.name}' uses a local repository.`,
+      );
+    }
+  }
+  return {
+    content: app.GetSceneJSON(nodes, edges, workflow_parameters),
+    localRepositories,
+  };
+};
 
 const BuildAs = async ({
   query_name,
@@ -352,36 +456,54 @@ const BuildAs = async ({
   dispatchString,
   snakemake_args,
   snakemake_backend,
-  conda_backend,
   environment_variables,
   package_modules,
   nodes,
   edges,
-  workflow_alerts,
+  workflow_parameters,
+  localRepositories,
+  publish,
 }: IBuildAs) => {
   dispatchString(builderUpdateStatusText('Building workflow...'));
   dispatchBool(builderBuildInProgress(true));
   const app = BuilderEngine.Instance;
+  let payload: { content: Record<string, unknown>; localRepositories: string[] };
+  try {
+    payload = GraphPayload(nodes, edges, workflow_parameters, localRepositories, publish);
+  } catch (error) {
+    const detail = String(error);
+    dispatchString(builderUpdateStatusText(`Build failed: ${detail}`));
+    dispatchString(builderLogEvent(`Build failed: ${detail}`));
+    dispatchBool(builderBuildInProgress(false));
+    return;
+  }
   const query: Query = {
     query: query_name,
     data: {
       format: 'Snakefile',
-      content: app.GetModuleListJSON(nodes, edges),
+      content: payload.content,
+      localRepositories: payload.localRepositories,
+      publish: publish,
       targets: app.GetLeafNodeNames(nodes, edges),
       build_path: build_path,
       args: snakemake_args,
       backend: snakemake_backend,
-      conda_backend: conda_backend,
       environment_variables: environment_variables,
       package_modules: package_modules,
-      workflow_alerts: workflow_alerts,
     },
   };
   const callback = (result) => {
-    // Module can be built in-place, or returned as a zip file
+    if (result['returncode'] !== 0 && result['returncode'] !== undefined) {
+      const detail = (result['data'] as Query)?.['stderr'] ?? 'Unknown build error.';
+      dispatchString(builderUpdateStatusText(`Build failed: ${detail}`));
+      dispatchString(builderLogEvent(`Build failed: ${detail}`));
+      dispatchBool(builderBuildInProgress(false));
+      return;
+    }
     if (result['zip']) {
-      // Download returned content as file
-      const filename = 'build.zip';
+      const filename = String(
+        (result['body'] as Record<string, unknown> | undefined)?.['filename'] ?? 'workflow.zip',
+      );
       const element = document.createElement('a');
       element.setAttribute(
         'href',
@@ -393,16 +515,11 @@ const BuildAs = async ({
       element.click();
       document.body.removeChild(element);
     } else {
-      // Local repository has been updated - refresh module list
       dispatchString(builderGetRemoteModules());
     }
-    // Report success (this should be returned by the backend, but that is currently
-    // set-up to return the [binary] zip file); console.logs are important for
-    // post-build tests
     console.log({ query: query['query'], returncode: 0 });
-    // Update status
     dispatchBool(builderBuildInProgress(false));
-    dispatchString(builderUpdateStatusText('')); // Idle
+    dispatchString(builderUpdateStatusText(''));
   };
   callback(await builder_api_fcn(query));
 };
@@ -412,11 +529,11 @@ interface IBuildAndRun {
   dispatchString: TPayloadString;
   snakemake_args: string;
   snakemake_backend: string;
-  conda_backend: string;
   environment_variables: string;
   nodes: Node[];
   edges: Edge[];
-  workflow_alerts: Query;
+  workflow_parameters: Record<string, unknown>;
+  localRepositories: string[];
 }
 
 const BuildAndRun = async ({
@@ -424,33 +541,50 @@ const BuildAndRun = async ({
   dispatchString,
   snakemake_args,
   snakemake_backend,
-  conda_backend,
   environment_variables,
   nodes,
   edges,
-  workflow_alerts,
+  workflow_parameters,
+  localRepositories,
 }: IBuildAndRun) => {
   dispatchString(builderUpdateStatusText('Building workflow and launching a test run...'));
   dispatchBool(builderBuildInProgress(true));
   const app = BuilderEngine.Instance;
+  let payload: { content: Record<string, unknown>; localRepositories: string[] };
+  try {
+    payload = GraphPayload(nodes, edges, workflow_parameters, localRepositories, false);
+  } catch (error) {
+    const detail = String(error);
+    dispatchString(builderUpdateStatusText(`Build failed: ${detail}`));
+    dispatchString(builderLogEvent(`Build failed: ${detail}`));
+    dispatchBool(builderBuildInProgress(false));
+    return;
+  }
   const query: Query = {
     query: 'builder/build-and-run',
     data: {
       format: 'Snakefile',
-      content: app.GetModuleListJSON(nodes, edges),
+      content: payload.content,
+      localRepositories: payload.localRepositories,
       targets: app.GetLeafNodeNames(nodes, edges),
       args: snakemake_args,
       backend: snakemake_backend,
-      conda_backend: conda_backend,
       environment_variables: environment_variables,
-      workflow_alerts: workflow_alerts,
     },
   };
   const callback = (content: Query) => {
     ReportResponse(content);
     if (content['returncode'] !== 0) {
-      // Report error
-      dispatchString(builderUpdateStatusText('Workflow run FAILED.'));
+      const detail =
+        ((content['data'] as Record<string, unknown> | undefined)?.['stderr'] as string) ??
+        ((content['body'] as Record<string, unknown> | undefined)?.['msg'] as string) ??
+        'See the Log tab for details.';
+      const firstLine =
+        String(detail)
+          .split('\n')
+          .find((line) => line.trim()) ?? String(detail);
+      dispatchString(builderUpdateStatusText(`Workflow run failed: ${firstLine}`));
+      dispatchString(builderLogEvent(String(detail)));
       dispatchBool(builderBuildInProgress(false));
       return;
     }
@@ -460,7 +594,7 @@ const BuildAndRun = async ({
       return;
     }
     dispatchString(builderUpdateWorkdir(content['body']['workdir'] as string));
-    dispatchString(builderUpdateStatusText('')); // Idle
+    dispatchString(builderUpdateStatusText('Workflow complete.'));
     dispatchBool(builderBuildInProgress(false));
   };
   callback(await builderAPI.BuildAndRun(query));
@@ -476,26 +610,34 @@ const BuildAndRunToModule = async ({
   dispatchString,
   snakemake_args,
   snakemake_backend,
-  conda_backend,
   environment_variables,
   nodes,
   edges,
-  workflow_alerts,
+  workflow_parameters,
+  localRepositories,
 }: IBuildAndRunToModule) => {
   dispatchString(builderUpdateStatusText('Building workflow and launching a test run...'));
   dispatchBool(builderBuildInProgress(true));
-  const app = BuilderEngine.Instance;
+  let payload: { content: Record<string, unknown>; localRepositories: string[] };
+  try {
+    payload = GraphPayload(nodes, edges, workflow_parameters, localRepositories, false);
+  } catch (error) {
+    const detail = String(error);
+    dispatchString(builderUpdateStatusText(`Build failed: ${detail}`));
+    dispatchString(builderLogEvent(`Build failed: ${detail}`));
+    dispatchBool(builderBuildInProgress(false));
+    return;
+  }
   const query: Query = {
     query: 'builder/build-and-run',
     data: {
       format: 'Snakefile',
-      content: app.GetModuleListJSON(nodes, edges),
+      content: payload.content,
+      localRepositories: payload.localRepositories,
       targets: [nodename],
       args: snakemake_args,
       backend: snakemake_backend,
-      conda_backend: conda_backend,
       environment_variables: environment_variables,
-      workflow_alerts: workflow_alerts,
     },
   };
   const callback = (content: Query) => {
@@ -519,11 +661,11 @@ const BuildAndForceRunToModule = async ({
   dispatchString,
   snakemake_args,
   snakemake_backend,
-  conda_backend,
   environment_variables,
   nodes,
   edges,
-  workflow_alerts,
+  workflow_parameters,
+  localRepositories,
 }: IBuildAndRunToModule) => {
   if (snakemake_args.indexOf('--force') === -1) {
     snakemake_args = snakemake_args.concat(' --force');
@@ -534,11 +676,11 @@ const BuildAndForceRunToModule = async ({
     dispatchString,
     snakemake_args,
     snakemake_backend,
-    conda_backend,
     environment_variables,
     nodes,
     edges,
-    workflow_alerts,
+    workflow_parameters,
+    localRepositories,
   });
 };
 
@@ -570,65 +712,45 @@ interface ICheckNodeDependencies {
   nodename: string;
   nodes: Node[];
   edges: Edge[];
-  dispatchString: TPayloadString;
   dispatchNodeList: TPayloadNodeList;
-  snakemake_backend: string;
 }
 
 const CheckNodeDependencies = async ({
   nodename,
   nodes,
   edges,
-  dispatchString,
   dispatchNodeList,
-  snakemake_backend,
 }: ICheckNodeDependencies) => {
-  // Identify all incoming connections to the Target node and build
-  //  a JSON Builder object, given it's immediate dependencies
   const app = BuilderEngine.Instance;
   const node = app.getNodeByName(nodename, nodes);
-  const inputNodes = app.getNodeInputNodes(node, nodes, edges);
-  const depNodeNames = Object.values(inputNodes) as string[];
-  depNodeNames.unshift(nodename);
-  const jsDeps = app.getModuleListJSONFromNodeNames(depNodeNames, nodes, edges);
-
-  // Submit Build request
-  const query: Query = {
+  if (!node) return;
+  const status = app.CheckNodeDependencies(node, edges);
+  const data = {
     query: 'runner/check-node-dependencies',
-    data: {
-      format: 'Snakefile',
-      content: JSON.stringify(jsDeps),
-      backend: snakemake_backend,
-    },
+    body: { status },
+    returncode: status === 'ok' ? 0 : 1,
   };
+
   // Set node grey to indicate checking
   const node_type = app.getNodeType(node);
   const all_nodes = app.setNodeColor(node, 'rgb(192,192,192)', nodes);
   dispatchNodeList(builderSetNodes(all_nodes));
 
-  const callback = (data: Query) => {
-    dispatchString(builderUpdateStatusText(''));
-    switch (data['body']['status']) {
-      case 'ok':
-        data['returncode'] = 0;
-        dispatchNodeList(
-          builderSetNodes(
-            app.setNodeColor(node, BuilderEngine.GetModuleTypeColor(node_type), nodes),
-          ),
-        );
-        break;
-      case 'missing':
-        data['returncode'] = 1;
-        dispatchNodeList(builderSetNodes(app.setNodeColor(node, 'red', nodes)));
-        break;
-      default:
-        data['returncode'] = -1;
-        console.error('Unexpected response: ', data['body']);
-    }
-    // Report query response for testing script
-    console.log(data);
-  };
-  callback(await runnerAPI.CheckNodeDependencies(query));
+  switch (status) {
+    case 'ok':
+      dispatchNodeList(
+        builderSetNodes(app.setNodeColor(node, BuilderEngine.GetModuleTypeColor(node_type), nodes)),
+      );
+      break;
+    case 'missing':
+      dispatchNodeList(builderSetNodes(app.setNodeColor(node, 'red', nodes)));
+      break;
+    default:
+      data['returncode'] = -1;
+      console.error('Unexpected response: ', data);
+  }
+  // Report query response for testing script
+  console.log(data);
 };
 
 interface INodeSelected {
@@ -641,7 +763,15 @@ const NodeSelected = ({ node, dispatchString }: INodeSelected) => {
     id: node.id,
     name: node.data.config.name,
     type: node.data.config.type,
-    nodeparams: JSON.stringify(node.data.config.config, null, 2),
+    composite: node.data.config.composite ?? false,
+    nodeparams: JSON.stringify(
+      {
+        ...(node.data.config.config.config ?? {}),
+        docstring: node.data.config.docstring ?? node.data.config.description ?? '',
+      },
+      null,
+      2,
+    ),
   };
   // Open module parameters pane
   dispatchString(builderUpdateNodeInfo(JSON.stringify(payload)));
@@ -679,7 +809,7 @@ const UpdateNodeInfoKey = ({ action, dispatch, nodeinfo, nodes }: IUpdateNodeInf
   console.log('Middleware: UpdateNodeInfoKey');
   const node = getNodeById(nodeinfo.id, nodes) as Node;
   if (node !== null) {
-    const workflow = JSON.parse(JSON.stringify(node.data.config.config));
+    const workflow = JSON.parse(JSON.stringify(node.data.config.config.config));
     const keys = action.payload.keys as string[];
     const indexInto = (obj, indexlist, value) => {
       if (indexlist.length == 1) {
@@ -702,6 +832,90 @@ const UpdateNodeInfoKey = ({ action, dispatch, nodeinfo, nodes }: IUpdateNodeInf
   }
 };
 
+const UpdateWorkflowParameterReferences = ({
+  action,
+  dispatch,
+  nodes,
+}: {
+  action: IPayloadRecord;
+  dispatch;
+  nodes: Node[];
+}) => {
+  const { renames, removed } = action.payload as {
+    renames: Record<string, string>;
+    removed: string[];
+  };
+  const rewrite = (config: Record<string, unknown>) => {
+    for (const key of Object.keys(config)) {
+      const value = config[key];
+      if (key.startsWith(':') && value && typeof value === 'object') {
+        const metadata = value as Record<string, unknown>;
+        const param = metadata['param'];
+        if (typeof param === 'string') {
+          if (removed.includes(param)) delete metadata['param'];
+          else if (renames[param]) metadata['param'] = renames[param];
+        }
+        if (Object.keys(metadata).length === 0) delete config[key];
+      } else if (value && typeof value === 'object') {
+        rewrite(value as Record<string, unknown>);
+      }
+    }
+  };
+  const updated = nodes.map((node) => {
+    const newnode = JSON.parse(JSON.stringify(node)) as Node;
+    const values = newnode.data.config.config.config;
+    if (values) rewrite(values as Record<string, unknown>);
+    return newnode;
+  });
+  dispatch(builderSetNodes(updated));
+};
+
+interface IUpdateNodeParamBinding {
+  action: IPayloadRecord;
+  dispatch;
+  nodeinfo;
+  nodes: Node[];
+  param?: string;
+}
+
+const UpdateNodeParamBinding = ({
+  action,
+  dispatch,
+  nodeinfo,
+  nodes,
+  param,
+}: IUpdateNodeParamBinding): void => {
+  const node = getNodeById(nodeinfo.id, nodes) as Node;
+  if (!node) return;
+  const keys =
+    param !== undefined
+      ? ((action.payload as { keys?: string[] }).keys ?? [])
+      : (action.payload as unknown as string[]);
+  if (keys.length === 0) return;
+  const workflow = JSON.parse(JSON.stringify(node.data.config.config.config));
+  const key = keys[keys.length - 1];
+  let parent = workflow;
+  for (const part of keys.slice(0, -1)) {
+    parent = parent?.[part];
+  }
+  if (!parent || typeof parent !== 'object') return;
+  const metadataKey = `:${key}`;
+  const metadata = (parent[metadataKey] ?? {}) as Record<string, unknown>;
+  if (param === undefined) {
+    delete metadata.param;
+    if (Object.keys(metadata).length === 0) delete parent[metadataKey];
+    else parent[metadataKey] = metadata;
+  } else {
+    parent[metadataKey] = { ...metadata, param };
+  }
+  const newnodes = setNodeWorkflow(nodes, node.id, workflow);
+  if (newnodes !== null) {
+    dispatch(builderSetNodes(newnodes));
+    const newnode = getNodeById(nodeinfo.id, newnodes);
+    dispatch(builderNodeSelected(newnode));
+  }
+};
+
 interface IUpdateNodeInfoName {
   action: IPayloadString;
   dispatch;
@@ -709,14 +923,35 @@ interface IUpdateNodeInfoName {
   nodes: Node[];
 }
 
+const renameLinkTargets = (nodes: Node[], oldName: string, newName: string): Node[] => {
+  const rename = (config: Record<string, unknown>) => {
+    for (const key of Object.keys(config)) {
+      const value = config[key];
+      if (key.startsWith(':') && value && typeof value === 'object') {
+        const link = (value as Record<string, unknown>)['link'];
+        if (Array.isArray(link) && link[0] === oldName) link[0] = newName;
+      } else if (value && typeof value === 'object') {
+        rename(value as Record<string, unknown>);
+      }
+    }
+  };
+  return nodes.map((item) => {
+    const newnode = JSON.parse(JSON.stringify(item)) as Node;
+    const values = newnode.data.config.config.config as Record<string, unknown>;
+    if (values) rename(values);
+    return newnode;
+  });
+};
+
 const UpdateNodeInfoName = ({ action, dispatch, nodeinfo, nodes }: IUpdateNodeInfoName): void => {
   // Update field for node
   console.log('Middleware: UpdateNodeInfoName');
   const builder = BuilderEngine.Instance;
   const node = getNodeById(nodeinfo.id, nodes) as Node;
   if (node !== null) {
+    const oldName = node.data.config.name;
     const name = builder.EnsureUniqueName(action.payload, nodes);
-    const newnodes = setNodeName(nodes, node.id, name);
+    const newnodes = renameLinkTargets(setNodeName(nodes, node.id, name), oldName, name);
     if (newnodes !== null) {
       dispatch(builderSetNodes(newnodes));
       const newnode = getNodeById(nodeinfo.id, newnodes);
@@ -834,13 +1069,191 @@ const SetEdges = ({ edges, edge_type, dispatch }: ISetEdges) => {
   }
 };
 
+const ForkModule = async ({
+  dispatch,
+  state,
+  destinationRepo,
+}: {
+  dispatch: any;
+  state: IState;
+  destinationRepo: string;
+}) => {
+  const tab = state.builder.tabs.find((item) => item.id === state.builder.activeTabId);
+  if (!tab || !tab.source || !tab.readonly) return;
+  dispatch(builderUpdateStatusText(`Forking ${tab.title}...`));
+  try {
+    const response = await builderAPI.ForkModule({
+      query: 'builder/fork-module',
+      data: {
+        source: tab.source,
+        repoRoot: tab.repoRoot,
+        destinationRepo,
+      },
+    });
+    if (response['returncode'] !== 0) {
+      const detail =
+        ((response['data'] as Record<string, unknown> | undefined)?.['stderr'] as string) ??
+        'Unable to fork module.';
+      dispatch(builderUpdateStatusText(detail));
+      return;
+    }
+    const body = response['body'] as Record<string, unknown>;
+    const scene = body['scene'] as Record<string, unknown> | undefined;
+    if (!scene) {
+      dispatch(builderUpdateStatusText('Forked module did not expose a scene.'));
+      return;
+    }
+    const graph = SceneToGraph(
+      scene,
+      state.builder.modules_list as unknown as Record<string, any>[],
+    );
+    dispatch(
+      builderAddSceneTab({
+        id: tab.id,
+        title: tab.title,
+        parentId: tab.parentId,
+        parentNodeId: tab.parentNodeId,
+        readonly: false,
+        nodes: graph.nodes,
+        edges: graph.edges,
+        source: body['source'] as Record<string, unknown>,
+        repoRoot: body['repoRoot'] as string,
+        parameters: graph.parameters,
+      }),
+    );
+    dispatch(builderGetRemoteModules());
+    dispatch(builderUpdateStatusText(`Forked ${tab.title} to ${destinationRepo}.`));
+  } catch (error) {
+    dispatch(builderUpdateStatusText(`Unable to fork module: ${String(error)}`));
+  }
+};
+
+const SaveModuleScene = async ({ dispatch, state }: { dispatch: any; state: IState }) => {
+  const tab = state.builder.tabs.find((item) => item.id === state.builder.activeTabId);
+  if (!tab || !tab.source || tab.readonly) return;
+  dispatch(builderUpdateStatusText(`Saving ${tab.title}...`));
+  try {
+    const scene = BuilderEngine.Instance.GetSceneJSON(
+      state.builder.nodes,
+      state.builder.edges,
+      tab.parameters ?? {},
+    );
+    const response = await builderAPI.SaveModuleScene({
+      query: 'builder/save-module-scene',
+      data: {
+        source: tab.source,
+        repoRoot: tab.repoRoot,
+        scene,
+      },
+    });
+    if (response['returncode'] !== 0) {
+      const detail =
+        ((response['data'] as Record<string, unknown> | undefined)?.['stderr'] as string) ??
+        'Unable to save module scene.';
+      dispatch(builderUpdateStatusText(detail));
+      return;
+    }
+    dispatch(builderUpdateStatusText(`Saved ${tab.title}.`));
+  } catch (error) {
+    dispatch(builderUpdateStatusText(`Unable to save module: ${String(error)}`));
+  }
+};
+
+interface IOpenComposite {
+  nodeId: string;
+  dispatch: any;
+  state: IState;
+}
+
+const OpenComposite = async ({ nodeId, dispatch, state }: IOpenComposite) => {
+  const node = getNodeById(nodeId, state.builder.nodes);
+  if (!node) return;
+  const entry = node.data.config as Record<string, any>;
+  const source = entry.source as Record<string, unknown> | undefined;
+  if (!source) {
+    dispatch(builderUpdateStatusText('This node has no module source to open.'));
+    return;
+  }
+
+  const existing = state.builder.tabs.find(
+    (tab) => tab.parentNodeId === nodeId && tab.parentId === state.builder.activeTabId,
+  );
+  if (existing) {
+    dispatch(builderActivateSceneTab(existing.id));
+    return;
+  }
+
+  dispatch(builderUpdateStatusText(`Opening ${entry.name}...`));
+  try {
+    const response = await builderAPI.GetModuleScene({
+      query: 'builder/get-module-scene',
+      data: {
+        source,
+        repoRoot: (entry.repo as Record<string, unknown> | undefined)?.url,
+      },
+    });
+    if (response['returncode'] !== 0) {
+      const detail =
+        ((response['data'] as Record<string, unknown> | undefined)?.['stderr'] as string) ??
+        'Unable to open module.';
+      dispatch(builderUpdateStatusText(detail));
+      return;
+    }
+    const body = response['body'] as Record<string, unknown>;
+    const scene = body['scene'] as Record<string, unknown> | undefined;
+    if (!scene || scene['schema_version'] !== 2) {
+      dispatch(builderUpdateStatusText('Module did not expose a valid v2 scene.'));
+      return;
+    }
+    const graph = SceneToGraph(
+      scene,
+      state.builder.modules_list as unknown as Record<string, any>[],
+    );
+    const tabId = `tab-${state.builder.activeTabId}-${nodeId}`;
+    dispatch(
+      builderAddSceneTab({
+        id: tabId,
+        title: String(entry.name),
+        parentId: state.builder.activeTabId,
+        parentNodeId: nodeId,
+        readonly: source.type !== 'local',
+        nodes: graph.nodes,
+        edges: graph.edges,
+        source,
+        repoRoot: (entry.repo as Record<string, unknown> | undefined)?.url as string | undefined,
+        parameters: graph.parameters,
+      }),
+    );
+    dispatch(
+      builderUpdateStatusText(
+        source.type === 'local' ? `Opened ${entry.name}.` : `Opened ${entry.name} (read-only).`,
+      ),
+    );
+  } catch (error) {
+    dispatch(builderUpdateStatusText(`Unable to open module: ${String(error)}`));
+  }
+};
+
+type TPayloadWorkflowParameters = (action: {
+  payload: Record<string, IWorkflowParameter>;
+  type: string;
+}) => void;
+
 interface ILoadScene {
   dispatchString: TPayloadString;
   dispatchNodeList: TPayloadNodeList;
   dispatchEdgeList: TPayloadEdgeList;
+  dispatchParameters: TPayloadWorkflowParameters;
+  modules: Record<string, unknown>[];
 }
 
-const LoadScene = ({ dispatchString, dispatchNodeList, dispatchEdgeList }: ILoadScene) => {
+const LoadScene = ({
+  dispatchString,
+  dispatchNodeList,
+  dispatchEdgeList,
+  dispatchParameters,
+  modules,
+}: ILoadScene) => {
   const element = document.createElement('input');
   element.setAttribute('type', 'file');
   element.setAttribute('accept', '.json');
@@ -852,9 +1265,19 @@ const LoadScene = ({ dispatchString, dispatchNodeList, dispatchEdgeList }: ILoad
     const reader = new FileReader();
     reader.onload = (e) => {
       const scene = JSON.parse(e.target.result as string);
-      dispatchNodeList(builderSetNodes(scene.nodes));
-      dispatchEdgeList(builderSetEdges(scene.edges));
-      dispatchString(builderUpdateStatusText('Scene loaded.'));
+      if (scene.schema_version === 2) {
+        const graph = SceneToGraph(scene, modules as unknown as Record<string, any>[]);
+        dispatchNodeList(builderSetNodes(graph.nodes));
+        dispatchEdgeList(builderSetEdges(graph.edges));
+        dispatchParameters(
+          builderSetWorkflowParameters(graph.parameters as Record<string, IWorkflowParameter>),
+        );
+        dispatchString(builderUpdateStatusText('Scene loaded.'));
+        return;
+      }
+      dispatchString(
+        builderUpdateStatusText('Unsupported scene format. Only v2 scenes can be loaded.'),
+      );
     };
     reader.readAsText(file);
   };
@@ -865,13 +1288,21 @@ interface ISaveScene {
   dispatch: TPayloadString;
   nodes: Node[];
   edges: Edge[];
+  parameters: Record<string, unknown>;
 }
 
-const SaveScene = ({ dispatch, nodes, edges }: ISaveScene) => {
-  const scene = {
-    nodes: nodes,
-    edges: edges,
-  };
+const SaveScene = ({ dispatch, nodes, edges, parameters }: ISaveScene) => {
+  const build_nodes = nodes.filter((node) => node.type !== 'group');
+  const is_v2 = build_nodes.every((node) => {
+    const entry = node.data.config as Record<string, unknown>;
+    return entry.source !== undefined;
+  });
+  const scene = is_v2
+    ? BuilderEngine.Instance.GetSceneJSON(nodes, edges, parameters)
+    : {
+        nodes: nodes,
+        edges: edges,
+      };
   const filename = 'scene.json';
   const element = document.createElement('a');
   element.setAttribute(
@@ -884,38 +1315,6 @@ const SaveScene = ({ dispatch, nodes, edges }: ISaveScene) => {
   element.click();
   document.body.removeChild(element);
   dispatch(builderUpdateStatusText('Scene saved.'));
-};
-
-const GetWorkflowAlerts = (alerts: IState['settings']['workflow_alerts']) => {
-  if (
-    alerts['email_settings'] === undefined ||
-    alerts['email_settings']['smtp_server'] === '' ||
-    alerts['email_settings']['smtp_port'] === undefined
-  ) {
-    // Email settings are not set
-    console.log('Email settings are not set.');
-    console.log(alerts);
-    console.log(alerts['email_settings']);
-    return {};
-  }
-  const onsuccess_enabled = alerts['onsuccess'] !== undefined && alerts['onsuccess']['enabled'];
-  const onerror_enabled = alerts['onerror'] !== undefined && alerts['onerror']['enabled'];
-  if (!onsuccess_enabled && !onerror_enabled) {
-    // Neither alerts are enabled
-    console.log('Neither alerts are enabled.');
-    return {};
-  }
-  const out_alerts = {};
-  out_alerts['email_settings'] = alerts.email_settings;
-  if (onsuccess_enabled) {
-    console.log('email onsuccess_enabled: ', alerts.onsuccess);
-    out_alerts['onsuccess'] = alerts.onsuccess;
-  }
-  if (onerror_enabled) {
-    console.log('email onerror_enabled: ', alerts.onerror);
-    out_alerts['onerror'] = alerts.onerror;
-  }
-  return out_alerts;
 };
 
 const IsolateSelectedNodes = (nodes: Node[], selected_nodes: Node[]): Node[] => {

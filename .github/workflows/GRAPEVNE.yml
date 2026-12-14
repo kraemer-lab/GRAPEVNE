@@ -17,11 +17,11 @@ on:
 jobs:
   docs:
     uses: ./.github/workflows/docs.yml
+  core:
+    uses: ./.github/workflows/core.yml
   nodemapper:
     uses: ./.github/workflows/nodemapper.yml
   electron-app:
     uses: ./.github/workflows/electron-app.yml
-  builder:
-    uses: ./.github/workflows/builder.yml
-  runner:
-    uses: ./.github/workflows/runner.yml
+  snakemake:
+    uses: ./.github/workflows/snakemake.yml

@@ -1,7 +1,6 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import FormControl from '@mui/material/FormControl';
-import Grid from '@mui/material/GridLegacy';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
@@ -309,14 +308,16 @@ const ModuleNameAndRepo = () => {
   const [selectedRepo, setSelectedRepo] = React.useState(moduleConfig.repo);
 
   return (
-    <Grid container spacing={2}>
-      <Grid item xs={6}>
-        <ModuleName setSelectedRepo={setSelectedRepo} />
-      </Grid>
-      <Grid item xs={6}>
-        <ModuleRepo selectedRepo={selectedRepo} setSelectedRepo={setSelectedRepo} />
-      </Grid>
-    </Grid>
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+        gap: 2,
+      }}
+    >
+      <ModuleName setSelectedRepo={setSelectedRepo} />
+      <ModuleRepo selectedRepo={selectedRepo} setSelectedRepo={setSelectedRepo} />
+    </Box>
   );
 };
 

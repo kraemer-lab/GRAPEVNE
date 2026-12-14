@@ -132,3 +132,8 @@ dmypy.json
 
 .snakemake
 .DS_Store
+
+# Local/untracked v2 module repositories for complex testing
+.local/
+local-modules/
+local-repo/

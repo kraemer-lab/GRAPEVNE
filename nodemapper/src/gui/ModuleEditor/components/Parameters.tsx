@@ -1,42 +1,39 @@
-import Box from '@mui/material/Box';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import React from 'react';
+
 import { useAppDispatch, useAppSelector } from 'redux/store/hooks';
 
 const Parameters = () => {
-  // Get New Module configuration
   const moduleConfig = useAppSelector((state) => state.newmodule.config);
   const dispatch = useAppDispatch();
 
-  const handleParamsChange = (e: any) => {
-    const newmoduleConfig = { ...moduleConfig };
-    newmoduleConfig.params = e.target.value as string;
-    dispatch({ type: 'newmodule/update-config', payload: newmoduleConfig });
+  const handleParamsChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    dispatch({
+      type: 'newmodule/update-config',
+      payload: { ...moduleConfig, params: event.target.value },
+    });
   };
 
   return (
-    <Box sx={{ width: '100%' }}>
-      <Typography variant="body2" gutterBottom>
-        Parameter defaults (in YAML format)
+    <>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+        Default parameter values exported with the module. These are editable per workflow node.
       </Typography>
       <TextField
         id="module-params"
-        variant="outlined"
         placeholder={`param1: value1
 "Parameter name 2": "Parameter value 2"`}
         multiline
-        rows={6}
+        minRows={8}
         value={moduleConfig.params}
         onChange={handleParamsChange}
-        sx={{ width: '100%' }}
+        helperText="YAML mapping"
+        slotProps={{ input: { sx: { fontFamily: 'monospace', fontSize: 13 } } }}
+        fullWidth
       />
-    </Box>
+    </>
   );
 };
 
-const ModuleParameters = () => {
-  return <Parameters />;
-};
-
-export default ModuleParameters;
+export default Parameters;

@@ -1,0 +1,5 @@
+# Composite module placeholder. Expansion uses scene.json.
+configfile: "config/config.yaml"
+
+rule all:
+    input: []
