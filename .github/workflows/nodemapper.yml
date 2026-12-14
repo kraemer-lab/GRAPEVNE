@@ -12,6 +12,6 @@ jobs:
         working-directory: nodemapper
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Run tests
         run: ./run_tests.sh

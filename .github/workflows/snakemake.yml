@@ -7,13 +7,13 @@ jobs:
   v9:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -60,13 +60,13 @@ jobs:
       run:
         shell: bash -el {0}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
 
-      - uses: conda-incubator/setup-miniconda@v3
+      - uses: conda-incubator/setup-miniconda@v4
         with:
           miniforge-version: latest
           activate-environment: ""
@@ -89,7 +89,7 @@ jobs:
           yarn gvne build ../examples/v2-repo/scenes/flat.json --repo ../examples/v2-repo -o "$OUT"
 
       - name: Restore workflow environment cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/gvne-bootstrap/.grapevne/env
           key: gvne-bootstrap-${{ runner.os }}-${{ hashFiles('core/src/bundle.ts') }}
