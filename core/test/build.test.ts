@@ -1,5 +1,15 @@
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  chmodSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -211,8 +221,79 @@ test("writes a runnable export bundle", () => {
     ]) {
       assert.equal(existsSync(join(output, file)), true, file);
     }
-    assert.match(readFileSync(join(output, "run.sh"), "utf8"), /snakemake --snakefile/);
+    const runSh = readFileSync(join(output, "run.sh"), "utf8");
+    assert.match(runSh, /conda or mamba/);
+    assert.match(runSh, /\.grapevne\/env/);
+    assert.match(runSh, /9\.27\.2/);
+    assert.match(runSh, /--snakefile workflow\/Snakefile/);
+    assert.match(readFileSync(join(output, "run.ps1"), "utf8"), /Scripts\\snakemake\.exe/);
+    assert.match(readFileSync(join(output, "run.cmd"), "utf8"), /run\.ps1/);
     assert.match(readFileSync(join(output, "environment.yaml"), "utf8"), /snakemake=9\.27\.2/);
+    const manifest = JSON.parse(readFileSync(join(output, "grapevne.json"), "utf8")) as {
+      bootstrap?: string;
+      snakemake?: string;
+    };
+    assert.equal(manifest.bootstrap, ".grapevne/env");
+    assert.equal(manifest.snakemake, "9.27.2");
+  } finally {
+    rmSync(output, { recursive: true, force: true });
+  }
+});
+
+test("exported run script bootstraps and uses the pinned runtime", () => {
+  if (process.platform === "win32") return;
+  const output = mkdtempSync(join(tmpdir(), "gvne-bootstrap-"));
+  const bin = join(output, "fake-bin");
+  mkdirSync(bin, { recursive: true });
+  const fakeConda = join(bin, "conda");
+  writeFileSync(
+    fakeConda,
+    `#!/usr/bin/env bash
+set -e
+if [ "$1" != "env" ] || [ "$2" != "create" ]; then exit 1; fi
+shift 2
+prefix=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    -p) prefix="$2"; shift 2 ;;
+    *) shift ;;
+  esac
+done
+if [ -z "$prefix" ]; then exit 1; fi
+mkdir -p "$prefix/bin"
+cat > "$prefix/bin/snakemake" <<'SNAKEMAKE'
+#!/usr/bin/env bash
+if [ "$1" = "--version" ]; then
+  echo 9.27.2
+  exit 0
+fi
+printf '%s\\n' "$@" > "$GRAPEVNE_FAKE_ARGS"
+SNAKEMAKE
+chmod +x "$prefix/bin/snakemake"
+`,
+  );
+  chmodSync(fakeConda, 0o755);
+  try {
+    writeWorkflowBundle(output, loadScene(SCENE));
+    const argsFile = join(output, "args.txt");
+    const result = spawnSync("bash", ["run.sh"], {
+      cwd: output,
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        PATH: `${bin}:${process.env.PATH ?? ""}`,
+        CONDA_EXE: "",
+        GRAPEVNE_FAKE_ARGS: argsFile,
+      },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const args = readFileSync(argsFile, "utf8");
+    assert.match(args, /--snakefile\nworkflow\/Snakefile/);
+    assert.match(args, /--use-conda/);
+    assert.equal(
+      readFileSync(join(output, ".grapevne/env/bin/snakemake"), "utf8").includes("9.27.2"),
+      true,
+    );
   } finally {
     rmSync(output, { recursive: true, force: true });
   }

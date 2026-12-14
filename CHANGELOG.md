@@ -8,6 +8,8 @@
   commit, and commit-pinned modules can be checked against `main` and updated.
 - Builder run monitor: the status bar now shows run state, current job, step
   progress, elapsed time and the last error.
+- Exported workflows now bootstrap a local conda/mamba environment with the
+  pinned Snakemake version instead of using an arbitrary `snakemake` on `PATH`.
 
 ## 0.5.0 (2026-12-14)
 
