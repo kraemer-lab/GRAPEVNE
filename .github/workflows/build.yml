@@ -16,6 +16,7 @@ jobs:
       APPLE_ID: ${{ secrets.APPLE_ID }}
       APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      APPLE_NOTARIZE: ${{ secrets.APPLE_NOTARIZE }}
       MACOS_CERTIFICATE: ${{ secrets.MACOS_DEV_ID_APP_CERTIFICATE }}
       MACOS_CERTIFICATE_PWD: ${{ secrets.MACOS_DEV_ID_APP_CERTIFICATE_PWD }}
       MACOS_CERTIFICATE_NAME: ${{ secrets.MACOS_DEV_ID_APP_CERTIFICATE_NAME }}
@@ -67,7 +68,9 @@ jobs:
             pushd out/GRAPEVNE-darwin-*
             codesign --verbose --verify GRAPEVNE.app
             codesign -vvv GRAPEVNE.app
-            xcrun stapler validate GRAPEVNE.app
-            spctl --assess --verbose GRAPEVNE.app
+            if [ "$APPLE_NOTARIZE" == "true" ]; then
+              xcrun stapler validate GRAPEVNE.app
+              spctl --assess --verbose GRAPEVNE.app
+            fi
             popd
           fi

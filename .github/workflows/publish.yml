@@ -17,7 +17,7 @@ jobs:
     permissions: write-all
     uses: ./.github/workflows/publish_build.yml
     with:
-      os: ubuntu-latest
+      os: ubuntu-24.04
     secrets: inherit
 
   build_windows:
@@ -25,7 +25,7 @@ jobs:
     permissions: write-all
     uses: ./.github/workflows/publish_build.yml
     with:
-      os: windows-latest
+      os: windows-2022
     secrets: inherit
 
   build_macos:

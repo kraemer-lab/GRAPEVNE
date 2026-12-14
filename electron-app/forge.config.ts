@@ -4,17 +4,22 @@ import * as process from "process";
 
 const codesignConfig = () => {
   if (process.platform === "darwin" && process.env.MACOS_CERTIFICATE_NAME) {
-    return {
+    const config: Record<string, unknown> = {
       osxSign: {
         identity: process.env.MACOS_CERTIFICATE_NAME,
       },
-      osxNotarize: {
+    };
+    // Notarization requires a current Apple Developer agreement. Keep signing
+    // enabled, but only submit for notarization when explicitly requested.
+    if (process.env.APPLE_NOTARIZE === "true") {
+      config.osxNotarize = {
         tool: 'notarytool',
         appleId: process.env.APPLE_ID,
         appleIdPassword: process.env.APPLE_APP_PASSWORD,
         teamId: process.env.APPLE_TEAM_ID,
-      }
+      };
     }
+    return config;
   } else {
     return {};
   }

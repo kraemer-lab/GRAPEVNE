@@ -356,9 +356,11 @@ identical (`TD-019`).
    git tag v0.5.0
    git push --tags
    ```
-4. The `Publish` workflow (`v*` tags) builds Ubuntu/Windows/macOS, runs
-   post-build tests, signs/notarises macOS and creates a **draft** GitHub
-   release. Publish it manually after smoke-testing the artifacts.
+4. The `Publish` workflow (`v*` tags) builds Ubuntu 24.04, Windows 2022 and
+   macOS, runs post-build tests, signs macOS and creates a **draft** GitHub
+   release. macOS notarization runs only when the `APPLE_NOTARIZE` secret is
+   `true` and the Apple Developer agreement is current.
+   Publish the draft manually after smoke-testing the artifacts.
 
 Cut release/publish tags from canonical upstream after the release PR is
 merged and the full multi-OS suite passes. The `Publish` workflow creates a
