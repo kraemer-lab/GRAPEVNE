@@ -58,8 +58,8 @@ Runtime dependencies that are **not** tracked in this repository:
   unreviewed. The V1 Launch EPIC (`#291`) is still open with unchecked P0 items
   (#16, #103, #164, #308).
 - The development fork has two open issues (#6, #13) and no open pull requests.
-- The latest release is `v0.5.0` (pre-release, 2026-12-14); package metadata is
-  `0.5.0`. The previous release is `v0.3.1`.
+- The latest release is `v0.5.0` (2026-12-14); package metadata is `0.5.0`.
+  The previous release is `v0.3.1`.
 - See `TECH_DEBT.md` §“Upstream backlog alignment” for the item-by-item map,
   and `MIGRATION_PATH.md` for the architectural response.
 
@@ -353,7 +353,7 @@ identical (`TD-019`).
    - `nodemapper/package.json`
    - `core/package.json`
 2. Merge a PR such as “Make version 0.5.0” into `main`. `0.5.0` is the reset
-   pre-release; do not use `1.0.0` until the reset has been validated.
+   release; do not use `1.0.0` until the reset has been validated.
 3. Tag the exact commit and push tags:
    ```bash
    git tag v0.5.0
@@ -369,8 +369,8 @@ Cut release/publish tags from canonical upstream after the release PR is
 merged and the full multi-OS suite passes. The `Publish` workflow creates a
 draft release; smoke-test the artifacts before publishing it.
 
-The latest release is `v0.5.0` (pre-release, 2026-12-14); package metadata is
-`0.5.0`. The previous release is `v0.3.1`. Keep `legacy-pre-reset` (`c5ba14b`)
+The latest release is `v0.5.0` (2026-12-14); package metadata is `0.5.0`.
+The previous release is `v0.3.1`. Keep `legacy-pre-reset` (`c5ba14b`)
 available for recovery.
 
 ## 10. Useful facts

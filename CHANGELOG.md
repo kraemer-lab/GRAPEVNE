@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (2026-12-14)
 
-### Added
+GRAPEVNE 0.5.0 is the v2 reset. It replaces the Python application sidecar with
+a TypeScript/Node core and makes schema/scene v2 the only supported contract.
+This is a pre-1.0 release and intentionally breaks v1 compatibility.
+
+### Added in the final build
 
 - Module source update UX: remote modules can be pinned to their resolved
   commit, and commit-pinned modules can be checked against `main` and updated.
@@ -10,12 +14,6 @@
   progress, elapsed time and the last error.
 - Exported workflows now bootstrap a local conda/mamba environment with the
   pinned Snakemake version instead of using an arbitrary `snakemake` on `PATH`.
-
-## 0.5.0 (2026-12-14)
-
-GRAPEVNE 0.5.0 is the v2 reset. It replaces the Python application sidecar with
-a TypeScript/Node core and makes schema/scene v2 the only supported contract.
-This is a pre-1.0 release and intentionally breaks v1 compatibility.
 
 ### Highlights
 
@@ -58,14 +56,15 @@ This is a pre-1.0 release and intentionally breaks v1 compatibility.
 
 ### Validation
 
-- `core`: typecheck and 33 tests pass.
-- `nodemapper`: lint (0 errors), 11 tests, typecheck, build and madge pass.
+- `core`: typecheck and 35 tests pass.
+- `nodemapper`: lint (0 errors), 12 tests, typecheck, build and madge pass.
 - `electron-app`: 6 unit tests, build, typecheck and lint pass.
-- Packaged smoke suite: 13 tests covering runnable export bundles, local,
-  remote and mixed builds, publish validation, runtime setup, composite scenes
-  and store persistence.
+- Packaged smoke suite: 14 tests covering runnable export bundles, local,
+  remote and mixed builds, publish validation, runtime setup, composite scenes,
+  store persistence and remote module source resolution.
 - GitHub Actions: main CI and post-build checks pass on Ubuntu, macOS and
-  Windows.
+  Windows. A dedicated exported-workflow bootstrap job creates a real
+  conda/mamba environment and runs the generated master Snakefile.
 - Content CI: Hello, Tutorial and Dengue scenes validated and dry-run.
 - Public-data Dengue DTA run: 105 Snakemake steps, approximately 48 minutes,
   using public GenBank data plus a synthetic GISAID-format fixture.
@@ -91,6 +90,6 @@ This is a pre-1.0 release and intentionally breaks v1 compatibility.
 - Existing v1 repositories must be converted to v2 before use. The v1 importer
   is not part of this release.
 
-The v2 reset was merged upstream on 2026-12-14. The `v0.5.0` pre-release was
+The v2 reset was merged upstream on 2026-12-14. The `v0.5.0` release was
 published on 2026-12-14 with Linux and Windows artifacts; macOS builds from
 source as described above.
