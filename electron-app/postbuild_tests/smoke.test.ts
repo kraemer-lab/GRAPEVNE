@@ -77,16 +77,17 @@ describe('v2 smoke', () => {
   test(
     'resolves a remote module source to a commit',
     async () => {
+      const source = remoteSource('touch');
       const result = (await driver.executeScript(
         'return window.builderAPI.ResolveModuleSource(arguments[0]).then((r) => ({ returncode: r.returncode, body: r.body }));',
         {
           query: 'builder/resolve-module-source',
-          data: { source: remoteSource('touch') },
+          data: { source, target: source.ref },
         },
       )) as { returncode: number; body?: { commit?: string; ref?: { kind?: string } } };
       expect(result.returncode).toEqual(0);
-      expect(result.body?.commit).toMatch(/^[0-9a-f]{40}$/);
-      expect(result.body?.ref?.kind).toEqual('branch');
+      expect(result.body?.commit).toEqual(source.ref.value);
+      expect(result.body?.ref?.kind).toEqual('commit');
     },
     ONE_MINUTE,
   );

@@ -125,7 +125,10 @@ export async function builder_GetRemoteModules(event: Event, query: Query) {
 export async function builder_ResolveModuleSource(event: Event, query: Query) {
   try {
     const data = query['data'] as Query;
-    const body = await ResolveV2ModuleSource(data['source'] as Query);
+    const body = await ResolveV2ModuleSource(
+      data['source'] as Query,
+      data['target'] as Query | undefined,
+    );
     return { query: query['query'], body, returncode: 0 };
   } catch (err) {
     return ErrorReturn(query['query'] as string, err as Query);
