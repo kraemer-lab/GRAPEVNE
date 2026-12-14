@@ -57,14 +57,12 @@ redesign repositories for v2, and replace the Python sidecar with a Node core.
 
 - **Active development happens on a separate development fork.** Feature
   branches, PRs, CI, post-build tests and release candidates run there.
-- **Canonical upstream (`kraemer-lab/GRAPEVNE`) is read-only/frozen.** Do not
-  push, open PRs, or merge upstream until the complete reset is accepted.
-- Use the development fork's `main` as the single integration branch. Feature
-  branches merge back into that `main`; nothing merges upstream.
-- Upstream bot/security PRs are not merged during the reset; cherry-pick only
-  what the reset needs.
-- At cutover (Stage 5), sync upstream, resolve on a clean branch, run the full
-  multi-OS suite, then open upstream PR(s) from the accepted state.
+- **Canonical upstream (`kraemer-lab/GRAPEVNE`) is active again.** The v2 reset
+  was merged on 2026-12-14 (`cc3d2fd`, PR #434).
+- The development fork's `main` tracks upstream. Feature branches are merged
+  upstream through reviewed pull requests after the full checks pass.
+- Upstream dependency/security PRs are triaged after cutover; close superseded
+  PRs and cherry-pick only fixes still needed.
 
 ---
 
@@ -117,7 +115,7 @@ redesign repositories for v2, and replace the Python sidecar with a Node core.
   regression check that generated workflows do not install packages at runtime.
 - [ ] **S0.17** Verify Actions/CI and post-build tests run on the development fork;
   configure required secrets (signing optional) and confirm the baseline jobs.
-- [ ] **S0.18** Tag `c5ba14b` as `legacy-pre-reset` (or equivalent) and record
+- [x] **S0.18** Tag `c5ba14b` as `legacy-pre-reset` (or equivalent) and record
   it in the migration plan before merging any reset work.
 
 ### Exit criteria
@@ -339,8 +337,9 @@ legacy tag until the TypeScript core/Snakemake CLI parity tests pass.
 
 ## Relationship to the broader migration
 
-Stages 0–4 above are maintenance and hardening on the development fork. Stage 5 is the
-upstream cutover, performed only after the complete reset is accepted. The larger changes implied by
+Stages 0–4 above are maintenance and hardening on the development fork. Stage 5
+was completed on 2026-12-14 when the reset merged upstream as `cc3d2fd`
+(PR #434). The larger changes implied by
 the open upstream backlog (#421 JSON Schema, #399 Snakemake 7/8/9, #388 module
 versioning, #111/#255 monitoring, #290 foreign WMS) are specified in
 [`MIGRATION_PATH.md`](MIGRATION_PATH.md). That document defines the target
@@ -363,23 +362,23 @@ module-repository layout. In short:
 Do not start a dependency or UI refresh with the expectation that it enables
 schema/protocol changes; those need the compatibility work first.
 
-## Stage 5 — Upstream cutover (only after acceptance)
+## Stage 5 — Upstream cutover (completed 2026-12-14)
 
 **Objective:** Merge the accepted reset into upstream from a clean state.
 
-- [ ] **S5.1** Freeze the development fork at the release candidate and run the complete
+- [x] **S5.1** Freeze the development fork at the release candidate and run the complete
   multi-OS suite (unit, post-build, container, v2 repository).
-- [ ] **S5.2** Confirm release notes/changelog, support policy and migration
+- [x] **S5.2** Confirm release notes/changelog, support policy and migration
   guide for v2.
-- [ ] **S5.3** Sync upstream `main`; rebase/merge on a clean cutover branch;
+- [x] **S5.3** Sync upstream `main`; rebase/merge on a clean cutover branch;
   resolve conflicts and re-run the full suite.
-- [ ] **S5.4** Open upstream PR(s) from the accepted development-fork state. Prefer one
+- [x] **S5.4** Open upstream PR(s) from the accepted development-fork state. Prefer one
   curated reset PR or a small ordered series; do not replay the fork history.
-- [ ] **S5.5** After upstream merge, sync the development fork's `main`, update badges/URLs and
+- [x] **S5.5** After upstream merge, sync the development fork's `main`, update badges/URLs and
   keep `legacy-pre-reset` plus old tags available.
 
-**Exit:** upstream `main` contains the accepted reset; all gates pass from the
-same commit; the development fork's `main` is synced with upstream.
+**Result:** upstream `main` is `cc3d2fd` (PR #434); all PR checks passed and the
+development fork's `main` is synced with upstream.
 
 **Effort:** ~1–2 engineer-weeks (review/CI dependent). **Risk:** Medium–High;
 do not merge partial reset work upstream.
@@ -431,8 +430,8 @@ do not merge partial reset work upstream.
 | Snakemake upgrade breaks private-API workaround | High | High | Pin exactly; adapter module; upgrade in isolation; E2E container test. |
 | Platform-specific regressions (Windows paths/terminals) | High | Medium | Windows CI for unit tests; post-build E2E; avoid shell strings. |
 | Maintainer time is limited | High | Medium | Stages are independently shippable; start with Stage 0/1, defer Stage 3. |
-| Upstream becomes inactive and bot/security PRs accumulate | High | High | Do not merge upstream during the reset; cherry-pick needed security fixes into the development fork; revisit upstream PRs at cutover or maintain a documented fork policy. |
-| Upstream advances during the reset, causing a painful cutover | Medium | Medium | Keep upstream read-only/frozen; sync at Stage 5 on a clean cutover branch; do not merge partial work. |
+| Upstream becomes inactive and bot/security PRs accumulate | High | High | Triage the pre-reset bot PRs after cutover; cherry-pick fixes that are still needed and close superseded PRs. |
+| Upstream advances during the reset, causing a painful cutover | Medium | Medium | Reset merged upstream; keep the development fork synced and use reviewed PRs for future changes. |
 | `grapevne` stays dormant or is revived with a different API | High | High | Own the contract locally; remove runtime install; keep an optional adapter (TD-070). |
 | Product direction changes (no active users) | Medium | High | Approve the direction/support policy in Stage 0; keep the core headless and UI-independent (TD-071). |
 | TypeScript core port diverges from Python output | High | High | Golden fixtures from the Python builder; parity tests before removing legacy code. |

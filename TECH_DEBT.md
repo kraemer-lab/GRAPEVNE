@@ -1,6 +1,7 @@
 # Technical Debt and Defect Register
 
-> Baseline: commit `c5ba14b` (2026-01-15). Review date: 2026-12-10.
+> Baseline: upstream `main` `cc3d2fd` (2026-12-14), after the v2 reset merge.
+> Pre-reset baseline: `legacy-pre-reset` (`c5ba14b`, 2026-01-15).
 > IDs are stable; update **Status** and add notes rather than renumbering.
 > See [`REFRESH_PLAN.md`](REFRESH_PLAN.md) for sequencing.
 
@@ -104,25 +105,22 @@
 
 ---
 
-## Upstream backlog alignment (checked 2026-12-10)
+## Upstream backlog alignment (checked 2026-12-14)
 
 **Repository state**
 
-- Upstream: `kraemer-lab/GRAPEVNE`. `main` is still
-  `c5ba14b` (2026-01-15), identical to this checkout. There have been no
-  upstream commits to `main` since the Electron 37 merge; recent repository
-  activity is dominated by bot PR updates (pre-commit PR last updated
-  2026-11-23).
-- Development fork: carries the v2 reset and has two open issues and no open PRs.
-- Upstream open backlog: **22 issues + 15 pull requests** (37 open items).
-  Only the V1 EPIC (#291) carries a priority label; most issues are unlabelled
-  and unmilestoned.
-- Upstream release state: last tag `v0.3.1`, development-fork package metadata
-  `0.5.0`. No release tag yet; the `v0.5.0` tag is deliberately deferred.
-- **Development/testing policy:** use a development fork; canonical upstream is
-  read-only/frozen and is merged only after the complete reset is accepted. Do
-  not merge upstream bot PRs during the reset (see `AGENTS.md` §8 and
-  `MIGRATION_PATH.md` §0.1).
+- Upstream: `kraemer-lab/GRAPEVNE`. The v2 reset was merged into `main` on
+  2026-12-14 (PR #434); the merge commit is `cc3d2fd`. The pre-reset baseline
+  is preserved at tag `legacy-pre-reset` (`c5ba14b`).
+- Development fork: tracks upstream `main`; two open issues and no open PRs.
+- Upstream open backlog: **22 issues + 15 pull requests** before the reset
+  merge. Only the V1 EPIC (#291) carries a priority label; most issues are
+  unlabelled and unmilestoned.
+- Upstream release state: last tag `v0.3.1`, package metadata `0.5.0`. The
+  `v0.5.0` tag is created after final release validation.
+- **Development/testing policy:** development happens on a fork; validated
+  changes merge upstream through pull requests. Triage the pre-reset bot PRs
+  after cutover (see `AGENTS.md` §8 and `MIGRATION_PATH.md` §0.1).
 
 **Issue/PR → register map**
 
@@ -655,7 +653,7 @@ before the next release.
 
 ---
 
-**Resolution:** All three package manifests are now `0.5.0` and MIT licensed. `scripts/check-versions.mjs` enforces version and licence consistency in CI; the `v0.5.0` tag remains deliberately deferred until the upstream cutover.
+**Resolution:** All three package manifests are now `0.5.0` and MIT licensed. `scripts/check-versions.mjs` enforces version and licence consistency in CI; the `v0.5.0` tag is created after final release validation.
 
 ### TD-025 — `IsolatedTempFile` leaks on exception
 
@@ -1362,16 +1360,16 @@ performed.
 
 - **Node-first reset:** move the application core to TypeScript/Node and make
   the desktop UI one client; Python remains only for Snakemake execution.
-- **v2 only:** schema/scene/module-repository v2 is the only supported write
-  format; v1 is import-only via a best-effort one-way converter.
+- **v2 only:** schema/scene/module-repository v2 is the only supported format;
+  v1 is unsupported (ADR-0009).
 - **Module repositories may be redesigned** for v2; the old
   `workflows/<org>/<type>/<module>` layout is not a permanent contract.
 - **Snakemake v9 is the target; v8 is the temporary fallback; v7 is
   unsupported.** v9 becomes default only after the parity gate.
 - Target release is **0.5.0 (pre-release)**, not an indefinite in-place
   compatibility line and not `1.0.0`.
-- Development/testing run on the development fork; canonical upstream is frozen
-  and merged only after the complete reset is accepted.
+- Development/testing run on the development fork; validated changes are merged
+  into canonical upstream through pull requests.
 - Old releases remain available; no commitment to run pre-0.4 artifacts beyond
   the converter.
 

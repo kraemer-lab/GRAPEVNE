@@ -1,7 +1,8 @@
 # AGENTS.md — Working in the GRAPEVNE repository
 
-> Review baseline: commit `c5ba14b` (`v0.3.1-160-gc5ba14b`, 2026-01-15).
-> Review date: 2026-12-10.
+> Review baseline: upstream `main` at `cc3d2fd` (2026-12-14), after the v2 reset
+> merge. The pre-reset baseline is kept at tag `legacy-pre-reset` (`c5ba14b`).
+> Review date: 2026-12-14.
 > This file is the entry point for maintainers and coding agents. Read it before
 > changing code. Detailed records live in:
 >
@@ -48,19 +49,17 @@ Runtime dependencies that are **not** tracked in this repository:
 
 ### Upstream and development status
 
-- Canonical upstream: `kraemer-lab/GRAPEVNE`. Active reset development happens
-  on a separate development fork; fork URLs are intentionally not hardcoded in
-  application code, docs or release artifacts.
-- Upstream `main` is at `c5ba14b` (2026-01-15). The development fork carries the
-  v2 reset and is ahead of upstream until the cutover PR is accepted.
-- **Development and testing happen on the development fork.** Upstream is
-  read-only and frozen until the complete reset is accepted.
+- Canonical upstream: `kraemer-lab/GRAPEVNE`. The v2 reset was merged on
+  2026-12-14 (PR #434); upstream `main` is `cc3d2fd`. Fork URLs are not
+  hardcoded in application code, docs or release artifacts.
+- **Development and testing happen on a development fork.** Validated changes
+  are merged upstream through pull requests; the fork tracks upstream `main`.
 - Upstream has **22 open issues and 15 open PRs**, mostly unlabelled and
   unreviewed. The V1 Launch EPIC (`#291`) is still open with unchecked P0 items
   (#16, #103, #164, #308).
 - The development fork has two open issues (#6, #13) and no open pull requests.
-- The release tag is still `v0.3.1` while package metadata is now `0.5.0`; the
-  `v0.5.0` tag is pending the upstream cutover.
+- The latest release tag is `v0.3.1`; package metadata is `0.5.0`. The `v0.5.0`
+  tag is cut after final release validation.
 - See `TECH_DEBT.md` §“Upstream backlog alignment” for the item-by-item map,
   and `MIGRATION_PATH.md` for the architectural response.
 
@@ -332,22 +331,17 @@ identical (`TD-019`).
 
 ### Git and branch policy
 
-- **Canonical upstream (`kraemer-lab/GRAPEVNE`) is read-only/frozen.** Do not
-  push or open/merge upstream PRs until the complete reset is accepted.
-- **Active development happens on a separate development fork.** Feature
-  branches live there and merge into its `main`; nothing is pushed upstream
-  during the reset.
-- Use the development fork's `main` as the single integration branch. Do not use
-  a long-lived `next` branch unless the team explicitly agrees.
-- Before the first reset merge, tag `c5ba14b` as `legacy-pre-reset` (or similar)
-  and keep the old release artifacts/tags recoverable.
-- Upstream bot PRs are not merged during the reset. Cherry-pick a security fix
-  only if the reset needs it.
-- At cutover: freeze the development fork, sync upstream, resolve on a clean
-  cutover branch, run the full multi-OS suite, then open the upstream PR(s) from
-  the accepted state. Do not replay the whole fork history.
-- Release/publish tags during the reset are cut from the development fork, not
-  upstream.
+- **Canonical upstream is `kraemer-lab/GRAPEVNE`.** The v2 reset is merged;
+  upstream is active again for reviewed changes.
+- **Feature work starts on a development fork.** Prepare and test feature
+  branches there, then open a PR against upstream after the full checks pass.
+- Keep the fork's `main` synced with upstream `main`; do not maintain a
+  long-lived divergent branch unless the team explicitly agrees.
+- `legacy-pre-reset` marks the pre-reset baseline `c5ba14b`. Keep the old
+  release artifacts and tags recoverable.
+- Upstream dependency/security PRs are triaged after cutover; close superseded
+  PRs and cherry-pick only fixes that are still needed.
+- Release/publish tags are cut from canonical upstream after final validation.
 
 ## 9. Release process (current)
 
@@ -366,16 +360,13 @@ identical (`TD-019`).
    post-build tests, signs/notarises macOS and creates a **draft** GitHub
    release. Publish it manually after smoke-testing the artifacts.
 
-During the reset, cut release/publish tags from the development fork; do not
-create upstream releases. The upstream release/cutover happens only after the full reset is
-accepted and merged upstream.
+Cut release/publish tags from canonical upstream after the release PR is
+merged and the full multi-OS suite passes. The `Publish` workflow creates a
+draft release; smoke-test the artifacts before publishing it.
 
-The latest tag is `v0.3.1`; package metadata is `0.5.0`, so the repository is
-past the last release with no matching tag. The `v0.5.0` tag is deliberately
-deferred until the relaunch gate and upstream cutover pass.
-Upstream `main` is also static as of this review; if the fork must carry fixes,
-record the divergence in the release notes and keep patches small enough to
-upstream later.
+The latest tag is `v0.3.1`; package metadata is `0.5.0`. The `v0.5.0` tag is
+created after final release validation. Keep `legacy-pre-reset` (`c5ba14b`)
+available for recovery.
 
 ## 10. Useful facts
 
@@ -404,8 +395,8 @@ upstream later.
 2. Run the core, nodemapper and electron-app checks from §4.
 3. Build the app (`./build.sh`) and run the quickstart workflow from the user
    docs against the packaged build.
-4. Work from the development fork, not upstream; read §8 “Git and branch
-   policy” before opening a PR.
+4. Work from the development fork and sync with upstream `main`; read §8
+   “Git and branch policy” before opening an upstream PR.
 5. Pick up `REFRESH_PLAN.md` Stage 0 tasks before attempting feature work.
 6. Read `MIGRATION_PATH.md` before proposing any change to the config schema,
    IPC protocol, execution backend or module versioning.

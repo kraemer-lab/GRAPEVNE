@@ -30,10 +30,11 @@ Maintainers and coding agents should start with:
 
 ## Project status
 
-The Node-first redesign is being developed and tested on a development fork,
-targeting a **0.5.0 pre-release**. Canonical upstream
-`kraemer-lab/GRAPEVNE` remains read-only until the complete reset is accepted;
-see [MIGRATION_PATH.md](MIGRATION_PATH.md) and [AGENTS.md](AGENTS.md) §8.
+The Node-first v2 reset is merged into canonical upstream
+`kraemer-lab/GRAPEVNE` and is released as the **0.5.0 pre-release**. Development
+continues on a development fork and is merged upstream through reviewed pull
+requests; see [MIGRATION_PATH.md](MIGRATION_PATH.md),
+[CHANGELOG.md](CHANGELOG.md) and [AGENTS.md](AGENTS.md) §8.
 
 - `schema/` contains the v2 contract.
 - `core/` is the TypeScript/Node v2 core (schema/model/repository validation,
