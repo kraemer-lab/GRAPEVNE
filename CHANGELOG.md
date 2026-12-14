@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Module source update UX: remote modules can be pinned to their resolved
+  commit, and commit-pinned modules can be checked against `main` and updated.
+- Builder run monitor: the status bar now shows run state, current job, step
+  progress, elapsed time and the last error.
+
 ## 0.5.0 (2026-12-14)
 
 GRAPEVNE 0.5.0 is the v2 reset. It replaces the Python application sidecar with

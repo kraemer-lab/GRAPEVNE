@@ -37,4 +37,10 @@ export { loadModule, loadRepository, loadScene, moduleDirectory } from "./model.
 export { SCHEMA_VERSION, loadSchema, schemaDir, validateAgainstSchema, validateDocument } from "./schema.js";
 export type { SchemaName } from "./schema.js";
 export type { RemoteRepositoryOptions } from "./remote.js";
-export { cacheRoot, codeloadUrl, fetchRemoteRepository, remoteCacheDir } from "./remote.js";
+export {
+  cacheRoot,
+  codeloadUrl,
+  fetchRemoteRepository,
+  remoteCacheDir,
+  resolveRemoteRef,
+} from "./remote.js";

@@ -60,6 +60,38 @@ export const RunV2Snakemake = async (
   });
 };
 
+export const ResolveV2ModuleSource = async (
+  source: Record<string, unknown>,
+  requested?: Record<string, unknown>,
+): Promise<Record<string, unknown>> => {
+  if (source['type'] !== 'github') {
+    throw new Error('Only remote GitHub modules can be resolved');
+  }
+  const repo = String(source['repo'] ?? '');
+  const current = source['ref'] as
+    | { kind: 'branch' | 'tag' | 'commit'; value: string }
+    | undefined;
+  if (!repo || !current || !current.kind || !current.value) {
+    throw new Error('Module source has no valid ref');
+  }
+
+  // A commit ref has no tracking branch in the v2 scene. For the update UX,
+  // compare it with the repository's main branch. Branch/tag refs resolve to
+  // their current commit and can then be pinned. An explicit target is useful
+  // for callers that already know the ref they want and for offline checks.
+  const target = (requested as typeof current | undefined) ??
+    (current.kind === 'commit' ? { kind: 'branch' as const, value: 'main' } : current);
+  const core = await Core();
+  const commit = String(await core.resolveRemoteRef(repo, target));
+  return {
+    repo,
+    ref: target,
+    commit,
+    current,
+    update_available: current.kind === 'commit' && current.value !== commit,
+  };
+};
+
 export const GetV2ModuleScene = async (
   source: Record<string, unknown>,
   repoRoot?: string,

@@ -54,6 +54,15 @@ function validateRepo(repo: string): void {
   }
 }
 
+export async function resolveRemoteRef(
+  repo: string,
+  ref: SceneRef,
+  options: { fetch?: typeof fetch } = {},
+): Promise<string> {
+  validateRepo(repo);
+  return resolveCommit(repo, ref, options.fetch ?? fetch);
+}
+
 async function resolveCommit(
   repo: string,
   ref: SceneRef,

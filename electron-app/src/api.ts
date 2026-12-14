@@ -19,6 +19,7 @@ export type BuilderAPI = {
   BuildAndRun: (query: Query) => Promise<Query>;
   CleanBuildFolder: (query: Query) => Promise<Query>;
   GetRemoteModules: (query: Query) => Promise<Query>;
+  ResolveModuleSource: (query: Query) => Promise<Query>;
   GetModuleScene: (query: Query) => Promise<Query>;
   SaveModuleScene: (query: Query) => Promise<Query>;
   ForkModule: (query: Query) => Promise<Query>;

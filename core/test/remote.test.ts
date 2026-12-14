@@ -9,7 +9,7 @@ import JSZip from "jszip";
 import { buildScene } from "../src/build.js";
 import { loadScene } from "../src/model.js";
 import { writeLockfile } from "../src/lock.js";
-import { fetchRemoteRepository } from "../src/remote.js";
+import { fetchRemoteRepository, resolveRemoteRef } from "../src/remote.js";
 import { RepositoryIndex, sourceKey } from "../src/repository-index.js";
 
 const example = resolve("..", "examples", "v2-repo");
@@ -109,4 +109,25 @@ test("fetchRemoteRepository extracts, caches and builds a remote repository", as
   } finally {
     rmSync(cache, { recursive: true, force: true });
   }
+});
+
+test("resolveRemoteRef resolves branches and tags to commits", async () => {
+  const calls: string[] = [];
+  const commit = "89abcdef0123456789abcdef0123456789abcdef";
+  const resolved = await resolveRemoteRef(
+    "kraemer-lab/grapevne-modules",
+    { kind: "branch", value: "main" },
+    {
+      fetch: async (input) => {
+        calls.push(String(input));
+        return new Response(JSON.stringify({ sha: commit }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      },
+    },
+  );
+  assert.equal(resolved, commit);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0], /api\.github\.com\/repos\/kraemer-lab\/grapevne-modules\/commits\/main$/);
 });
