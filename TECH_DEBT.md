@@ -116,8 +116,7 @@
 - Upstream open backlog: **22 issues + 15 pull requests** before the reset
   merge. Only the V1 EPIC (#291) carries a priority label; most issues are
   unlabelled and unmilestoned.
-- Upstream release state: `v0.5.0` pre-release (2026-12-14); package metadata
-  `0.5.0`. The previous release tag is `v0.3.1`.
+- Upstream release state: `v0.5.0` (2026-12-14); package metadata `0.5.0`. The previous release tag is `v0.3.1`.
 - **Development/testing policy:** development happens on a fork; validated
   changes merge upstream through pull requests. Triage the pre-reset bot PRs
   after cutover (see `AGENTS.md` §8 and `MIGRATION_PATH.md` §0.1).
@@ -1366,7 +1365,7 @@ releases remain available for historical installs only and are unsupported.
   `workflows/<org>/<type>/<module>` layout is not a permanent contract.
 - **Snakemake 9.27.2 is the pinned runtime; v7/v8 are unsupported.** Upgrades
   are deliberate release changes with a full validation pass.
-- Target release is **0.5.0 (pre-release)**, not an indefinite in-place
+- Target release is **0.5.0**, not an indefinite in-place
   compatibility line and not `1.0.0`.
 - Development/testing run on the development fork; validated changes are merged
   into canonical upstream through pull requests.
