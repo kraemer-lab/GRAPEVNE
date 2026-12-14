@@ -1,6 +1,6 @@
 # ADR-0005 — Release and Snakemake version policy
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0010 (pinned runtime; no v8 fallback)
 - **Date:** 2026-12-10
 - **Supersedes:** none
 - **References:** [`../rfc/0003-core-cli-service.md`](../rfc/0003-core-cli-service.md)
@@ -49,3 +49,9 @@ is a pre-release, not a 1.0 commitment.
 - Implement the adapter and parity harness.
 - Add v9/v8 CI lanes.
 - Update `TD-057` as the gate passes or slips.
+
+## Superseding decision
+
+ADR-0010 replaces the v9-target/v8-fallback policy with a single pinned
+Snakemake runtime (9.27.2) for the application and exported workflows. The
+v8 fallback and compatibility layer were never adopted.

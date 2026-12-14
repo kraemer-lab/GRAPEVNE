@@ -1,5 +1,8 @@
 # RFC-0003 — Core, CLI and Service
 
+> **Historical:** superseded by RFC-0004. The v8 fallback was never adopted;
+> the current policy is one pinned Snakemake runtime (ADR-0010).
+
 - **Status:** Superseded by RFC-0004 (2026-12-10)
 - **Superseded by:** [`0004-node-core-snakemake-cli.md`](0004-node-core-snakemake-cli.md)
 - **Date:** 2026-12-10

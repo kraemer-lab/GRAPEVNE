@@ -133,7 +133,7 @@
 | #308 dangling input namespaces | **TD-054** | Unconnected ports keep stale namespaces; should be nulled/handled. |
 | #397 local repository list | **TD-055** (also TD-009) | User report on 0.4.2: local folder disappears after add; reproduce and fix persisted repo state. |
 | #388 module versioning | **TD-056** | Pinned commits exist but no lockfile/update UX or semver story. |
-| #399 Snakemake 7/8/9 | **TD-057** (also TD-027) | Target v9 default, v8 fallback, v7 unsupported; current private-API workaround is brittle. |
+| #399 Snakemake 7/8/9 | **TD-057** (also TD-027) | Pin Snakemake 9.27.2; v7/v8 unsupported; no compatibility matrix. |
 | #356 Windows multi-module tests | **TD-058** (also TD-050) | E2E multi-module tests skip on Windows. |
 | #265 intermittent PR failures | **TD-059** | Historical CI flakiness. |
 | #157 app rename on macOS | **TD-060** | Reported on 0.2.1; retest on current packaging. |
@@ -146,7 +146,7 @@
 | #277 CLAs/DCO, #257 DPG, #97 survey, #254/#6 pipelines | **TD-067** | Governance/docs/research backlog; not code bugs. |
 | PRs #411–#433 (Dependabot/pre-commit) | **TD-068** | Unmerged dependency/security updates; several conflict; #412 has failing checks. |
 | fork#19 Node22win | **TD-069** | Conflicting and stale; much of the branch is already superseded by #416/macos15. Triage and close. |
-| `grapevne` PyPI (external, no repo issue) | **TD-070** | Treated as dormant; runtime `pip install` and `defs` imports are local risks. |
+| `grapevne` PyPI (external, no repo issue) | **TD-070** | Retired and archived; runtime `pip install` and `defs` imports are local risks. |
 | Maintainer direction / no active users | **TD-071** | **Decided:** Node-first reset; v2 only; module repos may be redesigned; v1 import-only. |
 
 **Notable PR/CI observations**
@@ -1139,27 +1139,26 @@ records the resolved repository, source ref, commit and content/config hashes
 for every module, including flattened composite modules. Remaining work is the
 update/diff flow and explicit branch/tag/commit selection in the UI.
 
-### TD-057 — Snakemake v9 target with v8 fallback; no version adapter/plugin pinning
+### TD-057 — Snakemake version drift and plugin pinning
 
-**Status:** Resolved · **Evidence:** Upstream #399, TD-027 · **Stage:** 2/4
+**Status:** Resolved · **Evidence:** Upstream #399, TD-027, ADR-0010 · **Stage:** 2/4
 
 **Location:** `runner/pyproject.toml` (`snakemake<9`);
 `runner/.../snakefile.py:37-63`; `core/src/execute.ts` (external CLI adapter).
 
-**Problem:** The legacy runner depends on Snakemake 8 internals and unbounded
-storage plugin versions. The shipped application now invokes the external
-Snakemake CLI and no longer packages the Python sidecar, so the `datrie`/Python
-3.13 build failure no longer affects the app build. The v9 target still needs
-parity testing and plugin pinning for externally provisioned runtimes.
+**Problem:** The legacy runner depended on Snakemake 8 internals and unbounded
+storage plugin versions. The shipped application no longer packages a Python
+sidecar, but an externally provisioned runtime or an arbitrary `snakemake` on
+`PATH` could still drift from the generated workflow contract.
 
 **Resolution:** The application no longer packages the Python runner or
-Snakemake 8. It spawns the external `snakemake` CLI through the execution
-adapter. Added a reusable CI job that installs Snakemake v9, builds the flat and
-composite v2 scenes, runs `--lint`, and executes both workflows successfully.
-The fixed default-target generation (`rule all` -> leaf module `_all` rules)
-makes exported workflows runnable with plain `snakemake`. The application now
-provisions a pinned Snakemake 9.27.2 environment from bundled micromamba, and
-the packaged post-build smoke test exercises that runtime (ADR-0008).
+Snakemake 8. It spawns the pinned external `snakemake` CLI through the execution
+adapter. CI installs Snakemake 9.27.2, builds the flat and composite v2 scenes,
+runs `--lint`, and executes both workflows. The application provisions a pinned
+Snakemake 9.27.2 environment from bundled micromamba, and exported workflows now
+bootstrap the same version through a local conda/mamba environment before
+launching the master Snakefile. A dedicated CI job exercises that exported
+bootstrap path. v7/v8 fallbacks are unsupported (ADR-0010).
 
 ### TD-058 — Windows multi-module E2E tests are skipped
 
@@ -1337,7 +1336,7 @@ close the stale PR with a note. Do not merge it wholesale.
 not shipped); `builder/builder/grapevne_helper.py`;
 `builder/builder/builder.py`; `runner/.../snakefile.py`.
 
-**Problem:** The external `grapevne` package is treated as dormant for planning.
+**Problem:** The external `grapevne` package was previously treated as dormant for planning.
 It supplies core `Module`/`Port`/`Snakefile` definitions and an injected helper
 that **bootstraps `pip` and installs/upgrades `grapevne` from PyPI at workflow
 runtime**. That is a reproducibility and supply-chain risk, and an unmaintained
@@ -1365,8 +1364,8 @@ releases remain available for historical installs only and are unsupported.
   v1 is unsupported (ADR-0009).
 - **Module repositories may be redesigned** for v2; the old
   `workflows/<org>/<type>/<module>` layout is not a permanent contract.
-- **Snakemake v9 is the target; v8 is the temporary fallback; v7 is
-  unsupported.** v9 becomes default only after the parity gate.
+- **Snakemake 9.27.2 is the pinned runtime; v7/v8 are unsupported.** Upgrades
+  are deliberate release changes with a full validation pass.
 - Target release is **0.5.0 (pre-release)**, not an indefinite in-place
   compatibility line and not `1.0.0`.
 - Development/testing run on the development fork; validated changes are merged

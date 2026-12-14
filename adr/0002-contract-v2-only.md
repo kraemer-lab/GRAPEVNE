@@ -11,7 +11,7 @@
 The current contract mixes graph metadata (`ports`, `namespace`,
 `input_namespace`) into `config.yaml`, assumes `config/config.yaml` and
 `workflow/Snakefile`, and has no schema validation. There is no active user base,
-and the external schema package is dormant. Maintaining v1 as a writable format
+and the external schema package was dormant at the time of this decision (it is now retired). Maintaining v1 as a writable format
 would preserve the duplication the reset is meant to remove.
 
 ## Decision
