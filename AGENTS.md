@@ -111,7 +111,7 @@ been removed from the application path. The v2 core owns the contract locally.
 │       ├── NodeMap/scene/    # graph engine (connect, serialise, scene I/O)
 │       └── api.ts, types.ts  # GENERATED COPIES from electron-app
 ├── docs/                     # Sphinx sources
-└── .github/workflows/        # reusable CI + nightly/publish pipelines
+└── .github/workflows/        # reusable CI + publish pipelines
 ```
 
 ## 3. Runtime architecture in one page

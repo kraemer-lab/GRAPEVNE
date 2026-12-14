@@ -340,7 +340,7 @@ flowchart LR
 | Renderer unit | `nodemapper/src/**/*.test.tsx` | 11 tests: app render, dropdown, scene serialisation/import, node validation, settings persistence, folder state. |
 | End-to-end | `electron-app/postbuild_tests/smoke.test.ts` | Packaged Selenium test: remote list, build, multi-module run, scene round-trip. |
 | Lint/quality | Ruff, ESLint, Prettier, madge | Ruff is real; electron-app ESLint is a no-op; madge is a no-op. |
-| CI | `.github/workflows/` | Component jobs on PRs; post-build checks on PRs; nightly multi-OS builds; publish on `v*` tags. |
+| CI | `.github/workflows/` | Component jobs on PRs; post-build checks on PRs; publish on `v*` tags. |
 
 There are no coverage thresholds or formal contract tests for the IPC protocol.
 
@@ -355,7 +355,7 @@ There are no coverage thresholds or formal contract tests for the IPC protocol.
 - Strong end-to-end coverage on the packaged app, including multiple operating
   systems and container workflows.
 - Build and release automation is comprehensive (native installers, signing,
-  notarisation, nightly builds).
+  notarisation, publish builds).
 
 ### Weaknesses
 
