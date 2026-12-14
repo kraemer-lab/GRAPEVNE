@@ -1,0 +1,17 @@
+schema_version: 2
+kind: module
+name: python_smoke
+title: Python smoke
+version: 1.0.0
+description: Cross-platform Python-only module.
+ports: []
+outputs:
+  - ref: out
+    namespace: out
+    label: Result
+params:
+  defaults: config/config.yaml
+entrypoint: workflow/Snakefile
+environment: workflow/envs/env.yaml
+scripts:
+  - workflow/scripts/smoke.py

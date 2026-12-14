@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import { FitAddon } from '@xterm/addon-fit';
 import React from 'react';
-import { Terminal } from 'xterm';
+import { Terminal } from '@xterm/xterm';
 import InfoPanel from './InfoPanel';
 import ResizeHandle from './ResizeHandle';
 

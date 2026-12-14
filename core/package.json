@@ -1,0 +1,41 @@
+{
+  "name": "grapevne-core",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "description": "Node/TypeScript core for GRAPEVNE workflows",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "schema",
+    "runtime",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/copy-schema.mjs && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "gvne": "tsx src/cli.ts",
+    "check": "yarn build && yarn typecheck && yarn test",
+    "audit": "yarn npm audit --all --severity high --no-deprecations"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "jszip": "^3.10.2",
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "tsx": "^4.23.15",
+    "typescript": "5.9.3"
+  },
+  "packageManager": "yarn@4.19.0",
+  "license": "MIT"
+}

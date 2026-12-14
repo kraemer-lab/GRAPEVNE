@@ -32,7 +32,7 @@ const displayReducer = createReducer(displayStateInit, (builder) => {
       console.info('[Reducer] ' + action.type);
     })
     .addCase(action.displaySetFolder, (state, action) => {
-      state.folderinfo = '{"foldername": "' + action.payload + '",  "contents": []}';
+      state.folderinfo = JSON.stringify({ foldername: action.payload, contents: [] });
       console.info('[Reducer] ' + action.type);
     })
     .addCase(action.displaySetFilename, (state, action) => {

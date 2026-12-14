@@ -1,4 +1,3 @@
-import _ from 'lodash';
 import React, { useCallback, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from 'redux/store/hooks';
 
@@ -6,7 +5,7 @@ import {
   builderAddNode,
   builderNodeDeselected,
   builderNodeSelected,
-  builderSetConfigFiles,
+  builderOpenComposite,
   builderSetEdges,
   builderSetNodes,
   builderSetSelectedNodes,
@@ -27,6 +26,7 @@ import ReactFlow, {
 } from 'reactflow';
 
 import Box from '@mui/material/Box';
+import { useTheme } from '@mui/material/styles';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import dagre from 'dagre';
@@ -35,17 +35,13 @@ import GroupContextMenu from './../GroupContextMenu';
 import NodeContextMenu from './../NodeContextMenu';
 import SelectionContextMenu from './../SelectionContextMenu';
 
-import { Query } from 'api';
 import { Edge, Node } from 'NodeMap/scene/Flow'; // Custom Node definition
 import { edgeTypes, nodeTypes } from './ModuleTypes';
-import { getNodeName } from './Utils';
 
 import 'reactflow/dist/style.css';
 import './flow.css';
 
 import * as styles from './flow.module.css';
-
-const builderAPI = window.builderAPI;
 
 const proOptions = {
   hideAttribution: true,
@@ -92,11 +88,6 @@ const getLayoutedElements = (
   return newnodes;
 };
 
-const getConfigFiles = async (snakefile: Record<string, unknown> | string): Promise<string[]> => {
-  console.log('Getting config files for: ', snakefile);
-  return await builderAPI.GetModuleConfigFilesList(snakefile);
-};
-
 const Flow = () => {
   const dispatch = useAppDispatch();
   const nodes = useAppSelector((state) => state.builder.nodes);
@@ -106,6 +97,11 @@ const Flow = () => {
   const node_spacing_x = useAppSelector((state) => state.settings.node_spacing_x);
   const node_spacing_y = useAppSelector((state) => state.settings.node_spacing_y);
   const snapToGrid = useAppSelector((state) => state.settings.snap_to_grid);
+  const activeTab = useAppSelector((state) =>
+    state.builder.tabs.find((tab) => tab.id === state.builder.activeTabId),
+  );
+  const readOnly = activeTab?.readonly ?? false;
+  const theme = useTheme();
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
   const [interactive] = useState(true);
   const [showNodeContextMenu, setShowNodeContextMenu] = useState(null);
@@ -114,6 +110,7 @@ const Flow = () => {
   const ref = useRef(null);
 
   const onNodesChange = (changes: NodeChange[]) => {
+    if (readOnly) return;
     // Allow node removal to be handled by onNodesDelete
     if (changes.some((change) => change.type === 'remove')) {
       return;
@@ -123,10 +120,12 @@ const Flow = () => {
   };
 
   const onEdgesChange = (changes: EdgeChange[]) => {
+    if (readOnly) return;
     dispatch(builderSetEdges(applyEdgeChanges(changes, edges)));
   };
 
   const onConnect = (connection: Connection) => {
+    if (readOnly) return;
     dispatch(builderSetEdges(addEdge({ ...connection, type: edge_type }, edges)));
   };
 
@@ -139,6 +138,12 @@ const Flow = () => {
   const onNodeClick = (event: React.MouseEvent, node: Node) => {
     closeContextMenus();
     dispatch(builderNodeSelected(node));
+  };
+
+  const onNodeDoubleClick = (event: React.MouseEvent, node: Node) => {
+    event.stopPropagation();
+    const entry = node.data.config as Record<string, unknown>;
+    if (entry.composite) dispatch(builderOpenComposite(node.id));
   };
 
   const positionContextMenu = (event: React.MouseEvent) => {
@@ -157,6 +162,7 @@ const Flow = () => {
   const onNodeContextMenu = (event: React.MouseEvent, node: Node) => {
     // Prevent native context menu from showing
     event.preventDefault();
+    if (readOnly) return;
     // Close module parameters pane (if open)
     dispatch(builderNodeDeselected());
     // Open relevant context menu
@@ -167,54 +173,9 @@ const Flow = () => {
     }
   };
 
-  const RemoveLinkParameters = (removed_nodes: Node[]) => {
-    const removed_nodes_names = removed_nodes.map(getNodeName);
-    const StripLinks = (config: Record<string, unknown>) => {
-      if (config === null || config === undefined) {
-        return config;
-      }
-      const keys = Object.keys(config);
-      for (const key of keys) {
-        if (key.startsWith(':')) {
-          const metadata = config[key] as Record<string, unknown>;
-          const link = metadata['link'] as string[];
-          if (link === undefined || link === null) {
-            continue;
-          }
-          if (removed_nodes_names.includes(link[0])) {
-            delete metadata['link'];
-            if (Object.keys(metadata).length === 0) {
-              delete config[key];
-            }
-          }
-        } else if (typeof config[key] === 'object') {
-          config[key] = StripLinks(config[key] as Record<string, unknown>);
-        }
-      }
-      return config;
-    };
-
-    const remaining_nodes = nodes
-      .filter((node) => {
-        return !removed_nodes.map((n) => n.id).includes(node.id);
-      })
-      .map((node) => {
-        const newnode = JSON.parse(JSON.stringify(node));
-        const node_config = newnode.data.config.config.config ?? null;
-        if (!node_config) {
-          return node_config;
-        }
-        // Recursively remove links to removed nodes
-        const new_node_config = StripLinks(node_config);
-        newnode.data.config.config.config = new_node_config;
-        return newnode;
-      });
-    dispatch(builderSetNodes(remaining_nodes));
-  };
-
   const onNodesDelete = (removed_nodes: Node[]) => {
+    if (readOnly) return;
     // Strip any active links to the removed nodes
-    RemoveLinkParameters(removed_nodes);
     // Close module parameters pane (if open)
     dispatch(builderNodeDeselected());
     console.log('Removed nodes: ', removed_nodes);
@@ -230,6 +191,7 @@ const Flow = () => {
 
   const onDrop = (event) => {
     event.preventDefault();
+    if (readOnly) return;
     const type = event.dataTransfer.getData('flow-diagram-node');
     // check if the dropped element is valid
     if (typeof type === 'undefined' || !type) {
@@ -241,91 +203,23 @@ const Flow = () => {
       x: event.clientX,
       y: event.clientY,
     });
-    const color = BuilderEngine.GetModuleTypeColor(data.type as string);
-    // Isolate configuration
-    const module_name = data.name as string;
-    const workflow = data.config as Query;
-    const workflow_config = workflow.config as Query;
-    // Check if module was provided with a configuration
-    document.body.style.cursor = 'wait';
-    if (_.isEmpty(workflow_config)) {
-      // Module was not provided with a configuration - attempt to load now
-      dispatch(builderUpdateStatusText(`Loading module ${module_name}...`));
-      // Get repository details from module
-      const repo = {};
-      if (typeof workflow['snakefile'] === 'string') {
-        repo['type'] = 'local';
-        repo['repo'] = workflow['snakefile'];
-      } else {
-        // Assumes github directory listing (not compatible with branch listing)
-        repo['type'] = 'github';
-        repo['repo'] = workflow['snakefile']['args'][0];
-      }
-      const query: Record<string, unknown> = {
-        query: 'builder/get-remote-module-config',
-        data: {
-          format: 'Snakefile',
-          content: {
-            repo: repo,
-            snakefile: workflow['snakefile'],
-          },
-        },
-      };
-      let snakefile = null;
-      if (typeof workflow['snakefile'] === 'string') {
-        snakefile = workflow['snakefile'] as string;
-      } else {
-        snakefile = workflow['snakefile'] as Query;
-      }
-      const getConfig = async (query) => {
-        return await builderAPI.GetRemoteModuleConfig(query);
-      };
-      getConfig(query)
-        .then((config) => {
-          // Extract docstring
-          const docstring = config['docstring'];
-          delete config['docstring'];
-          (data.config as Query).config = config;
-          (data.config as Query).docstring = docstring;
-          // Add node to graph
-          const newnode = {
-            id: app.getUniqueNodeID(nodes),
-            type: 'standard',
-            data: {
-              color: color,
-              config: {
-                ...data,
-                name: app.EnsureUniqueName(module_name, nodes),
-              },
-            },
-            position: point,
-          } as Node;
-          // Add node to graph
-          dispatch(builderAddNode(newnode));
-          dispatch(builderUpdateStatusText(`Module loaded.`));
-          // Get configuration file list (alternative config files)
-          getConfigFiles(snakefile).then((configfile_list) => {
-            dispatch(builderSetConfigFiles(configfile_list));
-          });
-        })
-        .catch((error) => {
-          console.error(error);
-          dispatch(builderUpdateStatusText(`FAILED to load module ${module_name}.`));
-        });
-    } else {
-      // Module already contains a valid configuration
-      const newnode = {
-        id: app.getUniqueNodeID(nodes),
-        type: 'standard',
-        data: {
-          config: { ...data, name: app.EnsureUniqueName(module_name, nodes) },
-        },
-        position: point,
-      } as Node;
-      dispatch(builderAddNode(newnode));
-      // Set configuration file list (alternative config files) empty
-      dispatch(builderSetConfigFiles([]));
+    if (!data.source) {
+      dispatch(builderUpdateStatusText('Only v2 modules with an explicit source can be added.'));
+      return;
     }
+    const color = BuilderEngine.GetModuleTypeColor(data.type as string);
+    const module_name = data.name as string;
+    const newnode = {
+      id: app.getUniqueNodeID(nodes),
+      type: 'standard',
+      data: {
+        color,
+        config: { ...data, name: app.EnsureUniqueName(module_name, nodes) },
+      },
+      position: point,
+    } as Node;
+    dispatch(builderAddNode(newnode));
+    dispatch(builderUpdateStatusText('Module loaded.'));
     document.body.style.cursor = 'default';
   };
 
@@ -382,6 +276,7 @@ const Flow = () => {
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         onNodeClick={onNodeClick}
+        onNodeDoubleClick={onNodeDoubleClick}
         onNodeContextMenu={onNodeContextMenu}
         onNodesDelete={onNodesDelete}
         onPaneClick={onPaneClick}
@@ -390,8 +285,22 @@ const Flow = () => {
         onSelectionChange={onSelectionChange}
         proOptions={proOptions}
         snapToGrid={snapToGrid}
+        nodesDraggable={!readOnly}
+        nodesConnectable={!readOnly}
       >
-        <MiniMap pannable zoomable />
+        <MiniMap
+          pannable
+          zoomable
+          style={{
+            width: 110,
+            height: 70,
+            backgroundColor: theme.palette.background.paper,
+            border: `1px solid ${theme.palette.divider}`,
+            borderRadius: 6,
+          }}
+          maskColor={theme.palette.action.disabledBackground}
+          nodeColor={theme.palette.primary.main}
+        />
         <Controls showInteractive={interactive} />
         <Background />
         <Panel position="top-right">

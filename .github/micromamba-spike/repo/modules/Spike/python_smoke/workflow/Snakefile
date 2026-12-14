@@ -1,0 +1,17 @@
+configfile: "config/config.yaml"
+
+from grapevne_helper import Grapevne
+
+gv = Grapevne(config)
+
+rule all:
+    input:
+        gv.output("out", "result.txt")
+
+rule python_smoke:
+    output:
+        gv.output("out", "result.txt")
+    conda:
+        "envs/env.yaml"
+    script:
+        "scripts/smoke.py"

@@ -3,7 +3,6 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import BuildIcon from '@mui/icons-material/Schema';
 import SettingsIcon from '@mui/icons-material/Settings';
-import VneyardIcon from '@mui/icons-material/Storage';
 import Box from '@mui/material/Box';
 import CssBaseline from '@mui/material/CssBaseline';
 import Divider from '@mui/material/Divider';
@@ -14,14 +13,15 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
+import Tooltip from '@mui/material/Tooltip';
 import { CSSObject, Theme, styled } from '@mui/material/styles';
+import Typography from '@mui/material/Typography';
 import * as React from 'react';
 import { builderSetTerminalMounted } from 'redux/actions';
 import { useAppDispatch } from 'redux/store/hooks';
 import Builder from './Builder/Builder';
 import ModuleEditor from './ModuleEditor/ModuleEditor';
 import Settings from './Settings/Settings';
-import Vneyard from './Vneyard/Vneyard';
 
 const drawerWidth = 200;
 
@@ -77,25 +77,30 @@ const NavItem = ({
   text,
   Icon,
   open,
+  active,
   onClick,
 }: {
   id: string;
   text: string;
   Icon;
   open: boolean;
+  active: boolean;
   onClick;
 }) => {
   return (
-    <ListItem key={text} disablePadding sx={{ display: 'block' }}>
-      <ListItemButton
-        id={id}
-        sx={{
-          minHeight: 48,
-          justifyContent: open ? 'initial' : 'center',
-          px: 2.5,
-        }}
-        onClick={(e) => onClick(e, text)}
-      >
+    <ListItem key={text} disablePadding sx={{ display: 'block', px: 0.75, py: 0.25 }}>
+      <Tooltip title={open ? '' : text} placement="right">
+        <ListItemButton
+          id={id}
+          selected={active}
+          sx={{
+            minHeight: 44,
+            borderRadius: 1.5,
+            justifyContent: open ? 'initial' : 'center',
+            px: open ? 2 : 1.5,
+          }}
+          onClick={(e) => onClick(e, text)}
+        >
         <ListItemIcon
           sx={{
             minWidth: 0,
@@ -105,15 +110,16 @@ const NavItem = ({
         >
           <Icon />
         </ListItemIcon>
-        <ListItemText primary={text} sx={{ opacity: open ? 1 : 0 }} />
-      </ListItemButton>
+          <ListItemText primary={text} sx={{ opacity: open ? 1 : 0 }} />
+        </ListItemButton>
+      </Tooltip>
     </ListItem>
   );
 };
 
 const Navigation = () => {
   const [open, setOpen] = React.useState(false);
-  const [selected, setSelected] = React.useState('Canvas');
+  const [selected, setSelected] = React.useState('Workflow');
   const dispatch = useAppDispatch();
 
   const handleListItemClick = (
@@ -126,10 +132,8 @@ const Navigation = () => {
 
   const ContentPicker = () => {
     switch (selected) {
-      case 'Canvas':
+      case 'Workflow':
         return <Builder />;
-      case 'Vneyard':
-        return <Vneyard />;
       case 'Settings':
         return <Settings />;
       case 'Module Editor':
@@ -144,7 +148,12 @@ const Navigation = () => {
     <Box sx={{ display: 'flex', flexGrow: 1, height: '100%' }}>
       <CssBaseline />
       <Drawer variant="permanent" open={open}>
-        <DrawerHeader>
+        <DrawerHeader sx={{ justifyContent: open ? 'space-between' : 'flex-end', px: 1.5 }}>
+          {open && (
+            <Typography variant="subtitle1" sx={{ fontWeight: 700, letterSpacing: '-0.01em' }}>
+              GRAPEVNE
+            </Typography>
+          )}
           <IconButton onClick={() => setOpen(!open)}>
             {open ? <ChevronLeftIcon /> : <ChevronRightIcon />}
           </IconButton>
@@ -153,19 +162,10 @@ const Navigation = () => {
         <List>
           <NavItem
             id="btnSidenavBuilder"
-            text="Canvas"
+            text="Workflow"
             Icon={BuildIcon}
             open={open}
-            onClick={handleListItemClick}
-          />
-        </List>
-        <Divider />
-        <List>
-          <NavItem
-            id="btnSidenavVneyard"
-            text="Vneyard"
-            Icon={VneyardIcon}
-            open={open}
+            active={selected === 'Workflow'}
             onClick={handleListItemClick}
           />
         </List>
@@ -176,6 +176,7 @@ const Navigation = () => {
             text="Module Editor"
             Icon={AddBox}
             open={open}
+            active={selected === 'Module Editor'}
             onClick={handleListItemClick}
           />
         </List>
@@ -186,6 +187,7 @@ const Navigation = () => {
             text="Settings"
             Icon={SettingsIcon}
             open={open}
+            active={selected === 'Settings'}
             onClick={handleListItemClick}
           />
         </List>
@@ -195,8 +197,7 @@ const Navigation = () => {
         component="main"
         sx={{
           flexGrow: 1,
-          backgroundColor: (theme) =>
-            theme.palette.mode === 'light' ? theme.palette.grey[100] : theme.palette.grey[900],
+          backgroundColor: 'background.default',
         }}
       >
         <ContentPicker />

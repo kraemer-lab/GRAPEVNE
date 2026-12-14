@@ -22,6 +22,7 @@ maxdepth: 1
 getting_started/installation
 getting_started/quickstart
 getting_started/build_a_workflow
+getting_started/run_workflow
 getting_started/module_repos
 ```
 
@@ -32,15 +33,6 @@ end-before: <!-- guides-toctree-end -->
 ---
 ```
 
-```{toctree}
----
-caption: Use-cases
-maxdepth: 1
----
-use-cases/vocpl
-use-cases/dengue
-use-cases/epiline
-```
 
 ```{toctree}
 ---

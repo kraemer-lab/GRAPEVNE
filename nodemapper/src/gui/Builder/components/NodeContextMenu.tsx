@@ -1,6 +1,10 @@
 import React from 'react';
 import { useDispatch } from 'react-redux';
-import { builderBuildAndForceRunToModule, builderBuildAndRunToModule } from 'redux/actions';
+import {
+  builderBuildAndForceRunToModule,
+  builderBuildAndRunToModule,
+  builderOpenComposite,
+} from 'redux/actions';
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -10,7 +14,7 @@ import BuilderEngine from './BuilderEngine';
 import { useCallback } from 'react';
 import { useReactFlow } from 'reactflow';
 import { useAppSelector } from 'redux/store/hooks';
-import { getNodeById } from './Flow';
+import { getNodeById } from './Flow/Utils';
 
 interface NodeContextMenuProps {
   id: string;
@@ -24,7 +28,9 @@ const NodeContextMenu = ({ id, top, left, right, bottom, ...props }: NodeContext
   const { getNode, setNodes, addNodes, setEdges } = useReactFlow();
   const dispatch = useDispatch();
   const nodes = useAppSelector((state) => state.builder.nodes);
-  const node_name = getNodeById(id, nodes).data.config.name;
+  const node = getNodeById(id, nodes);
+  const node_name = node.data.config.name;
+  const composite = node.data.config.composite;
 
   const duplicateNode = useCallback(() => {
     const app = BuilderEngine.Instance;
@@ -57,6 +63,7 @@ const NodeContextMenu = ({ id, top, left, right, bottom, ...props }: NodeContext
       <Box style={{ margin: '0.5em' }}>
         <Typography>{node_name}</Typography>
       </Box>
+      {composite && <Button onClick={() => dispatch(builderOpenComposite(id))}>open module</Button>}
       <Button onClick={runToModule}>run to module</Button>
       <Button onClick={forceRunToModule}>run to module (force)</Button>
       <Button onClick={duplicateNode}>duplicate</Button>

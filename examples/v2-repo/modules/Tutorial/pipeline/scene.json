@@ -1,0 +1,26 @@
+{
+  "schema_version": 2,
+  "nodes": [
+    {
+      "id": "copy",
+      "type": "module",
+      "name": "Copy run",
+      "source": {
+        "type": "local",
+        "repo": "test-repo",
+        "manifest_version": 2,
+        "path": "modules/Tutorial/copy_run",
+        "ref": {
+          "kind": "branch",
+          "value": "main"
+        }
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [],
+  "groups": []
+}

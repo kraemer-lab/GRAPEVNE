@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "$GRAPEVNE_RUNTIME_PYTHON" "$(dirname "$0")/conda_shim.py" "$@"

@@ -17,3 +17,6 @@ repos:
     rev: v3.15.0
     hooks:
       - id: reorder-python-imports
+        # runtime/ helper uses ruff-format; keep the hooks from fighting over
+        # blank-line placement.
+        exclude: ^runtime/

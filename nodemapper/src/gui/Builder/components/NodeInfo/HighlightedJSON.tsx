@@ -1,7 +1,5 @@
 import React from 'react';
-import ParameterList from './ParameterList';
 
-import { useState } from 'react';
 import { useAppSelector } from 'redux/store/hooks';
 import HighlightJSON from './HighlightJSON';
 
@@ -74,7 +72,10 @@ interface HighlightedJSONProps {
 
 const HighlightedJSON = (props: HighlightedJSONProps) => {
   const display_module_settings = useAppSelector((state) => state.settings.display_module_settings);
-  const [menu, setMenu] = useState(null);
+  const readOnly = useAppSelector((state) => {
+    const tab = state.builder.tabs.find((item) => item.id === state.builder.activeTabId);
+    return tab?.readonly ?? false;
+  });
 
   // Parse JSON string
   const json_str: string = props.json;
@@ -99,19 +100,18 @@ const HighlightedJSON = (props: HighlightedJSONProps) => {
 
   // Render the JSON tree
   return (
-    <Box
-      className="json"
-      style={{
-        padding: '2px',
-      }}
-    >
+    <Box className="json" sx={{ p: 0.25 }}>
       <ThemeProvider theme={parametersTheme}>
         <SimpleTreeView defaultExpandedItems={concertinaIfHierarchicalModule(json)}>
-          <HighlightJSON keylist={[]} json={json} setMenu={setMenu} nodeid={props.nodeid} />
+          <HighlightJSON
+            keylist={[]}
+            json={json}
+            nodeid={props.nodeid}
+            readOnly={readOnly}
+          />
         </SimpleTreeView>
       </ThemeProvider>
 
-      {menu && <ParameterList {...menu} />}
     </Box>
   );
 };

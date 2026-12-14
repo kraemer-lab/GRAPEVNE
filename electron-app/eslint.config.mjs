@@ -1,25 +1,42 @@
-import eslint from "@typescript-eslint/parser";
+import js from '@eslint/js';
+import globals from 'globals';
+import tsPlugin from '@typescript-eslint/eslint-plugin';
+import tsParser from '@typescript-eslint/parser';
 
 export default [
   {
-      env: {
-          browser: true,
-          es2021: true
-      },
-      extends: [
-          "eslint:recommended",
-          "plugin:@typescript-eslint/recommended"
-      ],
-      overrides: [],
-      parser: "@typescript-eslint/parser",
+    ignores: ['dist/**', 'out/**', 'coverage/**', 'node_modules/**', 'resources/**'],
+  },
+  {
+    files: ['**/*.{js,mjs,cjs}'],
+    ...js.configs.recommended,
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: { ...globals.node },
+    },
+  },
+  {
+    files: ['src/**/*.ts', 'postbuild_tests/**/*.ts'],
+    languageOptions: {
+      parser: tsParser,
       parserOptions: {
-          "ecmaVersion": "latest",
-          "sourceType": "module"
+        project: './tsconfig.json',
+        tsconfigRootDir: import.meta.dirname,
+        sourceType: 'module',
       },
-      plugins: {
-        eslint: eslint
+      globals: {
+        ...globals.node,
+        ...globals.jest,
       },
-      rules: {
-      }
-  }
+    },
+    plugins: {
+      '@typescript-eslint': tsPlugin,
+    },
+    rules: {
+      ...tsPlugin.configs.recommended.rules,
+      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+    },
+  },
 ];

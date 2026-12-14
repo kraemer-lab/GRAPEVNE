@@ -2,7 +2,7 @@ import * as actions from '../actions';
 
 import { createReducer } from '@reduxjs/toolkit';
 import { Edge, Node } from 'NodeMap/scene/Flow';
-import { ConfigPaneDisplay } from 'redux/types';
+import { ConfigPaneDisplay, ISceneTab, IWorkflowParameter } from 'redux/types';
 
 export interface IModulesListConfig {
   config: {};
@@ -21,6 +21,15 @@ export interface IModulesListEntry {
   org: string;
   repo: IModulesListRepo;
   type: 'source' | 'module';
+  title?: string;
+  version?: string;
+  description?: string;
+  composite?: boolean;
+  scene?: string;
+  params_schema?: Record<string, unknown>;
+  ports?: Record<string, unknown>[];
+  outputs?: Record<string, unknown>[];
+  source?: Record<string, unknown>;
 }
 
 export type IModulesList = IModulesListEntry[];
@@ -36,9 +45,11 @@ export interface IBuilderState {
   workdir: string;
   modules_loading: boolean;
   build_in_progress: boolean;
-  configfiles_list: string[];
   terminal_mounted: boolean;
   selected_nodes: Node[];
+  tabs: ISceneTab[];
+  activeTabId: string;
+  workflow_parameters: Record<string, IWorkflowParameter>;
 
   // react-flow parameters
   nodes: Node[];
@@ -61,13 +72,34 @@ const builderStateInit: IBuilderState = {
   workdir: '',
   modules_loading: false,
   build_in_progress: false,
-  configfiles_list: [],
   terminal_mounted: false,
   selected_nodes: [],
+  tabs: [
+    {
+      id: 'root',
+      title: 'Workflow',
+      readonly: false,
+      nodes: default_nodes,
+      edges: default_edges,
+    },
+  ],
+  activeTabId: 'root',
+  workflow_parameters: {},
 
   // react-flow parameters
   nodes: default_nodes,
   edges: default_edges,
+};
+
+const activeTab = (state: IBuilderState): ISceneTab | undefined =>
+  state.tabs.find((tab) => tab.id === state.activeTabId);
+
+const syncActiveTab = (state: IBuilderState): void => {
+  const tab = activeTab(state);
+  if (tab) {
+    tab.nodes = state.nodes;
+    tab.edges = state.edges;
+  }
 };
 
 // Nodemap
@@ -75,19 +107,23 @@ const builderReducer = createReducer(builderStateInit, (builder) => {
   builder
     .addCase(actions.builderSetNodes, (state, action) => {
       state.nodes = action.payload as Node[];
+      syncActiveTab(state);
       console.log('Set nodes: ', state.nodes);
       console.info('[Reducer] ' + action.type);
     })
     .addCase(actions.builderAddNode, (state, action) => {
       state.nodes = state.nodes.concat(action.payload as Node);
+      syncActiveTab(state);
       console.info('[Reducer] ' + action.type);
     })
     .addCase(actions.builderAddNodes, (state, action) => {
       state.nodes = state.nodes.concat(action.payload as Node[]);
+      syncActiveTab(state);
       console.info('[Reducer] ' + action.type);
     })
     .addCase(actions.builderSetEdges, (state, action) => {
       state.edges = action.payload as Edge[];
+      syncActiveTab(state);
       console.info('[Reducer] ' + action.type);
     })
     .addCase(actions.builderUpdateNode, (state, action) => {
@@ -95,6 +131,7 @@ const builderReducer = createReducer(builderStateInit, (builder) => {
       state.nodes = state.nodes.map((node) => {
         return node.id === newnode.id ? newnode : node;
       });
+      syncActiveTab(state);
       console.info('[Reducer] ' + action.type);
     })
     .addCase(actions.builderLoadNodemap, (state, action) => {
@@ -174,10 +211,6 @@ const builderReducer = createReducer(builderStateInit, (builder) => {
       state.build_in_progress = action.payload;
       console.info('[Reducer] ' + action.type);
     })
-    .addCase(actions.builderSetConfigFiles, (state, action) => {
-      state.configfiles_list = action.payload;
-      console.info('[Reducer] ' + action.type);
-    })
     .addCase(actions.builderSetTerminalMounted, (state, action) => {
       state.terminal_mounted = action.payload;
       console.info('[Reducer] ' + action.type);
@@ -185,8 +218,78 @@ const builderReducer = createReducer(builderStateInit, (builder) => {
     .addCase(actions.builderSetSelectedNodes, (state, action) => {
       state.selected_nodes = action.payload;
       console.info('[Reducer] ' + action.type);
-    });
+    })
+    .addCase(actions.builderSetWorkflowParameters, (state, action) => {
+      state.workflow_parameters = action.payload;
+      console.info('[Reducer] ' + action.type);
+    })
+    .addCase(actions.builderAddSceneTab, (state, action) => {
+      const tab = action.payload as ISceneTab;
+      const existing = state.tabs.find((item) => item.id === tab.id);
+      if (existing) {
+        existing.title = tab.title;
+        existing.readonly = tab.readonly;
+        existing.nodes = tab.nodes;
+        existing.edges = tab.edges;
+        existing.source = tab.source;
+        existing.repoRoot = tab.repoRoot;
+        existing.parameters = tab.parameters;
+        state.activeTabId = existing.id;
+        state.nodes = existing.nodes;
+        state.edges = existing.edges;
+      } else {
+        state.tabs.push(tab);
+        state.activeTabId = tab.id;
+        state.nodes = tab.nodes;
+        state.edges = tab.edges;
+      }
+      state.nodeinfo = '{}';
+      state.selected_nodes = [];
+      state.config_pane_display = ConfigPaneDisplay.None;
+      console.info('[Reducer] ' + action.type);
+    })
+    .addCase(actions.builderActivateSceneTab, (state, action) => {
+      const tab = state.tabs.find((item) => item.id === action.payload);
+      if (!tab) return;
+      state.activeTabId = tab.id;
+      state.nodes = tab.nodes;
+      state.edges = tab.edges;
+      state.nodeinfo = '{}';
+      state.selected_nodes = [];
+      state.config_pane_display = ConfigPaneDisplay.None;
+      console.info('[Reducer] ' + action.type);
+    })
+    .addCase(actions.builderCloseSceneTab, (state, action) => {
+      const closing = String(action.payload);
+      if (closing === 'root') return;
+      const removed = new Set<string>([closing]);
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const tab of state.tabs) {
+          if (tab.parentId && removed.has(tab.parentId) && !removed.has(tab.id)) {
+            removed.add(tab.id);
+            changed = true;
+          }
+        }
+      }
+      const closingActive = removed.has(state.activeTabId);
+      const closingTab = state.tabs.find((tab) => tab.id === closing);
+      state.tabs = state.tabs.filter((tab) => !removed.has(tab.id));
+      if (closingActive) {
+        const next = state.tabs.find((tab) => tab.id === closingTab?.parentId) ?? state.tabs[0];
+        state.activeTabId = next?.id ?? 'root';
+        state.nodes = next?.nodes ?? [];
+        state.edges = next?.edges ?? [];
+        state.nodeinfo = '{}';
+        state.selected_nodes = [];
+        state.config_pane_display = ConfigPaneDisplay.None;
+      }
+      console.info('[Reducer] ' + action.type);
+    })
 });
+
+const MAX_LOG_CHARS = 200_000;
 
 const addLogEvent = (state: IBuilderState, text: string) => {
   text = text.trim();
@@ -195,6 +298,9 @@ const addLogEvent = (state: IBuilderState, text: string) => {
   if (state.logtext === ' ') state.logtext = '';
   console.log('Log text: ', text);
   state.logtext += text;
+  if (state.logtext.length > MAX_LOG_CHARS) {
+    state.logtext = state.logtext.slice(-MAX_LOG_CHARS);
+  }
   if (state.logtext === '') state.logtext = ' ';
 };
 

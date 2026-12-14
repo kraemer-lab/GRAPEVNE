@@ -1,0 +1,23 @@
+configfile: "config/config.yaml"
+
+from grapevne_helper import Grapevne
+
+gv = Grapevne(config)
+
+rule all:
+    input:
+        gv.output("out", "data.csv")
+
+rule copy_run:
+    input:
+        gv.input("in", "data.csv")
+    output:
+        gv.output("out", "data.csv")
+    params:
+        threshold=gv.param("threshold", 0.5)
+    log:
+        "logs/copy_run.log"
+    conda:
+        "envs/env.yaml"
+    shell:
+        "cp {input} {output}"

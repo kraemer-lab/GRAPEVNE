@@ -1,0 +1,28 @@
+touch:
+  name: Touch
+  type: source
+  snakefile: modules/touch/workflow/Snakefile
+  config:
+    output: results/out/touched.txt
+    gvne:
+      name: Touch
+      inputs: {}
+      outputs:
+        out: touch
+      namespace: touch
+      directory: workflow/modules/touch
+copy_run:
+  name: Copy run
+  type: module
+  snakefile: modules/copy_run/workflow/Snakefile
+  config:
+    input: results/in/data.csv
+    output: results/out/data.csv
+    gvne:
+      name: Copy run
+      inputs:
+        in: touch
+      outputs:
+        out: copy_run
+      namespace: copy_run
+      directory: workflow/modules/copy_run

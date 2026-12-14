@@ -1,0 +1,3 @@
+#!/bin/sh
+eval "$("${GRAPEVNE_MICROMAMBA:?}" shell hook -s bash)"
+micromamba activate "$1"

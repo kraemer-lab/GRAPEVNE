@@ -2,7 +2,6 @@ import React from 'react';
 import { useAppDispatch, useAppSelector } from 'redux/store/hooks';
 
 import {
-  settingsSetAutoValidateConnections,
   settingsSetDisplayModuleSettings,
   settingsSetEdgeType,
   settingsSetHideParamsInModuleInfo,
@@ -15,11 +14,10 @@ import {
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormGroup from '@mui/material/FormGroup';
-import Typography from '@mui/material/Typography';
 import SelectItem from './components/SelectItem';
 import SliderItem from './components/SliderItem';
 
-const InterfaceOptions: React.FC<{ labelWidth: string }> = ({ labelWidth }) => {
+const InterfaceOptions = () => {
   const dispatch = useAppDispatch();
 
   const display_snap_to_grid = useAppSelector((state) => state.settings.snap_to_grid);
@@ -38,12 +36,6 @@ const InterfaceOptions: React.FC<{ labelWidth: string }> = ({ labelWidth }) => {
   );
   const SetHideParamsInModuleInfo = (value: boolean) =>
     dispatch(settingsSetHideParamsInModuleInfo(value));
-
-  const auto_validate_connections = useAppSelector(
-    (state) => state.settings.auto_validate_connections,
-  );
-  const SetAutoValidateConnections = (value: boolean) =>
-    dispatch(settingsSetAutoValidateConnections(value));
 
   const layout_direction = useAppSelector((state) => state.settings.layout_direction);
   const setLayoutDirection = (value: string) => {
@@ -67,7 +59,6 @@ const InterfaceOptions: React.FC<{ labelWidth: string }> = ({ labelWidth }) => {
 
   return (
     <>
-      <Typography variant="h6">Interface</Typography>
       <SelectItem
         id="settings_interface_layout_direction"
         label="Layout:"
@@ -77,7 +68,6 @@ const InterfaceOptions: React.FC<{ labelWidth: string }> = ({ labelWidth }) => {
           { label: 'Top-down', value: 'TD' },
         ]}
         onChange={(e) => setLayoutDirection(e.target.value)}
-        labelWidth={labelWidth}
       />
       <SelectItem
         id="settings_interface_edge_type"
@@ -89,7 +79,6 @@ const InterfaceOptions: React.FC<{ labelWidth: string }> = ({ labelWidth }) => {
           { label: 'Straight', value: 'straight' },
         ]}
         onChange={(e) => setEdgeType(e.target.value)}
-        labelWidth={labelWidth}
       />
       <SliderItem
         id="settings_interface_node_spacing_x"
@@ -100,7 +89,6 @@ const InterfaceOptions: React.FC<{ labelWidth: string }> = ({ labelWidth }) => {
         step={1}
         valueLabelDisplay="auto"
         onChange={(e, value) => setNodeSpacingX(value as number)}
-        labelWidth={labelWidth}
       />
       <SliderItem
         id="settings_interface_node_spacing_y"
@@ -111,7 +99,6 @@ const InterfaceOptions: React.FC<{ labelWidth: string }> = ({ labelWidth }) => {
         step={1}
         valueLabelDisplay="auto"
         onChange={(e, value) => setNodeSpacingY(value as number)}
-        labelWidth={labelWidth}
       />
       <FormGroup>
         <FormControlLabel
@@ -143,17 +130,7 @@ const InterfaceOptions: React.FC<{ labelWidth: string }> = ({ labelWidth }) => {
               onChange={(e) => SetHideParamsInModuleInfo(e.target.checked)}
             />
           }
-          label="Hide 'params' in module configuration"
-        />
-        <FormControlLabel
-          control={
-            <Checkbox
-              id="auto_validate_connections"
-              checked={auto_validate_connections}
-              onChange={(e) => SetAutoValidateConnections(e.target.checked)}
-            />
-          }
-          label="Auto-validate connections"
+          label="Compact parameter view"
         />
       </FormGroup>
     </>

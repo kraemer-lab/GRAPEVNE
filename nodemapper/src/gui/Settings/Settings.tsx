@@ -1,91 +1,103 @@
-import React from 'react';
-import RepoOptions from './RepoOptions';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Tab from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
+import React, { useEffect, useState } from 'react';
 
-import { useEffect } from 'react';
+import PageHeader from 'components/layout/PageHeader';
+import SectionCard from 'components/layout/SectionCard';
 import { settingsWriteStoreConfig } from 'redux/actions';
 import { useAppDispatch } from 'redux/store/hooks';
-
-import Box from '@mui/material/Box';
-import Grid from '@mui/material/GridLegacy';
-import Paper from '@mui/material/Paper';
-import { styled } from '@mui/material/styles';
 
 import DarkModeOption from './DarkModeOption';
 import EnvironmentOptions from './EnvironmentOptions';
 import InterfaceOptions from './InterfaceOptions';
+import RepoOptions from './RepoOptions';
+import RuntimeOptions from './RuntimeOptions';
 import SnakemakeOptions from './SnakemakeOptions';
-import WorkflowAlerts from './WorkflowAlerts';
 
-const OptionsPanel = styled(Paper)(({ theme }) => ({
-  ...theme.typography.body2,
-  padding: theme.spacing(1),
-  margin: '5px 10px',
-  textAlign: 'center',
-  color: theme.palette.text.secondary,
-}));
+type SettingsSection = 'general' | 'sources' | 'execution';
 
 const Settings = () => {
   const dispatch = useAppDispatch();
+  const [section, setSection] = useState<SettingsSection>('general');
+  const [saved, setSaved] = useState(false);
 
-  const onComponentMount = () => {
-    return;
-  };
-  const onComponentUnmount = () => {
-    dispatch(settingsWriteStoreConfig());
-  };
   useEffect(() => {
-    onComponentMount();
-    return () => onComponentUnmount();
-  }, []);
+    return () => {
+      dispatch(settingsWriteStoreConfig());
+    };
+  }, [dispatch]);
+
+  const save = () => {
+    dispatch(settingsWriteStoreConfig());
+    setSaved(true);
+    window.setTimeout(() => setSaved(false), 1500);
+  };
 
   return (
-    <Box
-      sx={{
-        mb: 2,
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100%',
-        width: '100%',
-        overflow: 'hidden',
-        overflowY: 'auto',
-      }}
-    >
-      <Box
-        sx={{
-          position: 'absolute',
-          top: '10px',
-          alignSelf: 'flex-end',
-        }}
-      >
-        <DarkModeOption />
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>
+      <Box sx={{ px: { xs: 2, md: 3 }, pt: { xs: 2, md: 3 }, pb: 1 }}>
+        <PageHeader
+          title="Settings"
+          description="Configure the workspace, module sources and workflow execution."
+          actions={
+            <Button id="btnSettingsSave" variant="contained" onClick={save}>
+              {saved ? 'Saved' : 'Save settings'}
+            </Button>
+          }
+        />
       </Box>
-      <Grid container spacing={0} alignItems="center" justifyContent="center">
-        <Grid item xs={8}>
-          <OptionsPanel>
-            <RepoOptions />
-          </OptionsPanel>
-        </Grid>
-        <Grid item xs={8}>
-          <OptionsPanel>
-            <SnakemakeOptions labelWidth="25%" />
-          </OptionsPanel>
-        </Grid>
-        <Grid item xs={8}>
-          <OptionsPanel>
-            <EnvironmentOptions labelWidth="25%" />
-          </OptionsPanel>
-        </Grid>
-        <Grid item xs={8}>
-          <OptionsPanel>
-            <InterfaceOptions labelWidth="25%" />
-          </OptionsPanel>
-        </Grid>
-        <Grid item xs={8}>
-          <OptionsPanel>
-            <WorkflowAlerts labelWidth="25%" />
-          </OptionsPanel>
-        </Grid>
-      </Grid>
+      <Box sx={{ display: 'flex', flex: 1, minHeight: 0 }}>
+        <Tabs
+          orientation="vertical"
+          value={section}
+          onChange={(_event, value) => setSection(value)}
+          sx={{ borderRight: 1, borderColor: 'divider', minWidth: { xs: 128, sm: 170 }, pt: 1 }}
+        >
+          <Tab id="settings-tab-general" label="General" value="general" />
+          <Tab id="settings-tab-sources" label="Sources" value="sources" />
+          <Tab id="settings-tab-execution" label="Execution" value="execution" />
+        </Tabs>
+        <Box sx={{ flex: 1, overflowY: 'auto', px: { xs: 2, md: 3 }, py: 2 }}>
+          <Box sx={{ maxWidth: 920, mx: 'auto', display: 'flex', flexDirection: 'column', gap: 2 }}>
+            {section === 'general' && (
+              <>
+                <SectionCard title="Appearance" actions={<DarkModeOption />}>
+                  <InterfaceOptions />
+                </SectionCard>
+              </>
+            )}
+            {section === 'sources' && (
+              <SectionCard
+                title="Repositories"
+                description="Enable, add, clone or remove local and GitHub module sources."
+              >
+                <RepoOptions />
+              </SectionCard>
+            )}
+            {section === 'execution' && (
+              <>
+                <SectionCard>
+                  <RuntimeOptions />
+                </SectionCard>
+                <SectionCard
+                  title="Snakemake execution"
+                  description="Choose the execution backend and pass additional Snakemake CLI flags."
+                >
+                  <SnakemakeOptions />
+                </SectionCard>
+                <SectionCard
+                  title="Environment variables"
+                  description="Variables injected into workflow execution."
+                >
+                  <EnvironmentOptions />
+                </SectionCard>
+              </>
+            )}
+          </Box>
+        </Box>
+      </Box>
     </Box>
   );
 };

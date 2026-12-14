@@ -1,6 +1,6 @@
 import { FitAddon } from '@xterm/addon-fit';
 import React from 'react';
-import { Terminal } from 'xterm';
+import { Terminal } from '@xterm/xterm';
 import Logger from './Logger';
 import TerminalWindow from './TerminalWindow';
 

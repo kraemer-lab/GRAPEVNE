@@ -3,7 +3,6 @@ import Typography from '@mui/material/Typography';
 import React from 'react';
 import * as styles from './../Flow/styles.module.css';
 import ResizeHandle from './../ResizeHandle';
-import ConfigSelect from './ConfigSelect';
 import HighlightedJSON from './HighlightedJSON';
 
 import { useEffect, useState } from 'react';
@@ -42,6 +41,10 @@ const NodeInfo = () => {
   const [nodeparams, setNodeparams] = useState('');
   const [docstring, setDocstring] = useState('');
   const nodeinfo = useAppSelector((state) => state.builder.nodeinfo);
+  const readOnly = useAppSelector((state) => {
+    const tab = state.builder.tabs.find((item) => item.id === state.builder.activeTabId);
+    return tab?.readonly ?? false;
+  });
 
   useEffect(() => {
     if (nodeinfo === '') {
@@ -89,7 +92,6 @@ const NodeInfo = () => {
             overflowY: 'auto',
           }}
         >
-          <ConfigSelect />
           <HighlightedJSON nodeid={JSON.parse(nodeinfo).id} json={nodeparams} />
         </Panel>
       </PanelGroup>

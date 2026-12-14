@@ -14,6 +14,7 @@ const newmoduleStateInit: INewModuleState = {
   // New module configuration
   config: {
     name: '',
+    version: '1.0.0',
     foldername: '',
     repo: '',
     project: '',
@@ -63,6 +64,10 @@ const newmoduleReducer = createReducer(newmoduleStateInit, (builder) => {
       state.config = action.payload as INewModuleStateConfig;
       if (state.config.repo === 'Zip file') state.build.as_zip = true;
       else state.build.as_zip = false;
+      console.info('[Reducer] ' + action.type);
+    })
+    .addCase(actions.newmoduleUpdateBuild, (state, action) => {
+      state.build = { ...state.build, ...(action.payload as Record<string, any>) };
       console.info('[Reducer] ' + action.type);
     })
     .addCase(actions.newmoduleUpdateResult, (state, action) => {

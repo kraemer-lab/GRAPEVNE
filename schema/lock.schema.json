@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grapevne.org/schema/v2/lock.schema.json",
+  "title": "GRAPEVNE Lockfile v1",
+  "description": "Reproducible module revisions for a GRAPEVNE project.",
+  "type": "object",
+  "required": [
+    "lockfile_version",
+    "tool_version",
+    "schema_version",
+    "modules"
+  ],
+  "properties": {
+    "lockfile_version": {
+      "const": 1
+    },
+    "tool_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "const": 2
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/module"
+      }
+    }
+  },
+  "patternProperties": {
+    "^x-": {}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "module": {
+      "type": "object",
+      "required": [
+        "name",
+        "repo",
+        "manifest_version",
+        "path",
+        "ref",
+        "commit",
+        "module_version",
+        "config_sha256",
+        "content_sha256"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "manifest_version": {
+          "const": 2
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^modules/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "module_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "config_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "content_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    }
+  }
+}

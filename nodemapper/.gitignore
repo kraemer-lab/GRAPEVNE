@@ -4,3 +4,5 @@ coverage
 
 *storybook.log
 storybook-static
+
+.yarn/install-state.gz

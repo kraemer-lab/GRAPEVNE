@@ -28,9 +28,7 @@ const ModuleNodeTB = (props: NodeProps<NodeData>) => {
     selected = nodeinfo_id === props.id;
   }
 
-  // Extract input_namespace and wrap as list as necessary
-  const node_config = props.data?.config?.config?.config ?? null;
-  const ports = node_config.ports ?? [];
+  const ports = props.data?.config?.ports ?? [];
 
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [portLabel, setPortLabel] = React.useState('');

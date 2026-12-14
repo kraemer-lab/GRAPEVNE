@@ -13,14 +13,14 @@ import Input from '@mui/material/Input';
 import InputAdornment from '@mui/material/InputAdornment';
 import Typography from '@mui/material/Typography';
 
-import { faLink } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import FolderOpenIcon from '@mui/icons-material/FolderOpen';
+
+import { parameterColors } from '../../../theme';
 
 const displayAPI = window.displayAPI;
 
 const colorFor = (t: 'string' | 'number' | 'boolean') =>
-  t === 'string' ? '#0E7569' : t === 'number' ? '#8800cc' : '#d3869b';
+  parameterColors[t] ?? parameterColors.string;
 
 interface IEditBoxText {
   id?: string;
@@ -28,8 +28,6 @@ interface IEditBoxText {
   valueType?: string;
   onSave?: (v: string) => void;
   allowEdit?: boolean;
-  canConnectParameter?: boolean;
-  connectParameter?: () => void;
 }
 
 const EditBoxTextDefaults: IEditBoxText = {
@@ -38,7 +36,6 @@ const EditBoxTextDefaults: IEditBoxText = {
   valueType: 'string',
   allowEdit: true,
   onSave: () => {},
-  canConnectParameter: false,
 };
 
 export const EditBoxText = (userprops: IEditBoxText) => {
@@ -48,8 +45,6 @@ export const EditBoxText = (userprops: IEditBoxText) => {
     valueType,
     allowEdit,
     onSave,
-    canConnectParameter,
-    connectParameter,
   }: IEditBoxText = { ...EditBoxTextDefaults, ...userprops };
   const [name, setName] = React.useState(value);
   const [hasChanged, setHasChanged] = React.useState(false);
@@ -87,13 +82,6 @@ export const EditBoxText = (userprops: IEditBoxText) => {
       slotProps={{
         input: { sx: { color: colorFor(valueType as 'string' | 'number' | 'boolean') } },
       }}
-      endAdornment={
-        <InputAdornment position="end">
-          {canConnectParameter && (
-            <ConnectParameter id={id + '_link'} connectParameter={connectParameter} />
-          )}
-        </InputAdornment>
-      }
       disabled={!allowEdit}
       size="small"
       margin="none"
@@ -106,14 +94,16 @@ interface IEditBoxSelect {
   value: string;
   options: { label: string; value: string }[];
   onSave;
+  disabled?: boolean;
 }
 
-export const EditBoxSelect = ({ value, options, onSave }: IEditBoxSelect) => {
+export const EditBoxSelect = ({ value, options, onSave, disabled }: IEditBoxSelect) => {
   const [name, setName] = React.useState(value);
 
   return (
     <Select
       value={name}
+      disabled={disabled}
       size="small"
       variant="standard"
       onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
@@ -139,14 +129,16 @@ export const EditBoxSelect = ({ value, options, onSave }: IEditBoxSelect) => {
 interface IEditBoxBoolean {
   value: string;
   onSave;
+  disabled?: boolean;
 }
 
-export const EditBoxBoolean = ({ value, onSave }: IEditBoxBoolean) => {
+export const EditBoxBoolean = ({ value, onSave, disabled }: IEditBoxBoolean) => {
   const [name, setName] = React.useState(value);
 
   return (
     <Select
       value={name}
+      disabled={disabled}
       size="small"
       variant="standard"
       onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
@@ -177,9 +169,18 @@ interface IEditBoxList {
   json;
   onSave: (v) => void;
   nodecount: string;
+  readOnly?: boolean;
 }
 
-export const EditBoxList = ({ label, keyitem, keylist, json, onSave, nodecount }: IEditBoxList) => {
+export const EditBoxList = ({
+  label,
+  keyitem,
+  keylist,
+  json,
+  onSave,
+  nodecount,
+  readOnly = false,
+}: IEditBoxList) => {
   // Isolate current branch in the json tree (indexed by keylist)
   let jsonObj = json;
   for (let i = 0; i < keylist.length; i++) {
@@ -194,6 +195,7 @@ export const EditBoxList = ({ label, keyitem, keylist, json, onSave, nodecount }
       <Box key={key} sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
         <IconButton
           size="small"
+          disabled={readOnly}
           onClick={() => {
             jsonObj = jsonObj.filter((_, i) => i !== parseInt(key));
             onSave(jsonObj);
@@ -205,6 +207,7 @@ export const EditBoxList = ({ label, keyitem, keylist, json, onSave, nodecount }
           key={key}
           id={key}
           value={jsonObj[key]}
+          allowEdit={!readOnly}
           onSave={(v) => {
             jsonObj[key] = v;
             onSave(jsonObj);
@@ -220,6 +223,7 @@ export const EditBoxList = ({ label, keyitem, keylist, json, onSave, nodecount }
 
       <IconButton
         size="small"
+        disabled={readOnly}
         onClick={() => {
           jsonObj.push('');
           onSave(jsonObj);
@@ -233,12 +237,10 @@ export const EditBoxList = ({ label, keyitem, keylist, json, onSave, nodecount }
 
 interface IEditBoxFile {
   id?: string;
-  value: string;
+  value: string | Record<string, string>;
   valueType?: string;
   onSave?: (v) => void;
   allowEdit?: boolean;
-  canConnectParameter?: boolean;
-  connectParameter?: () => void;
 }
 
 const EditBoxFileDefaults: IEditBoxFile = {
@@ -247,11 +249,6 @@ const EditBoxFileDefaults: IEditBoxFile = {
   valueType: 'string',
   allowEdit: true,
   onSave: () => {},
-  canConnectParameter: false,
-};
-
-const path_sep = () => {
-  return navigator.platform.indexOf('Win') > -1 ? '\\' : '/';
 };
 
 export const EditBoxFile = (userprops: IEditBoxFile) => {
@@ -261,10 +258,12 @@ export const EditBoxFile = (userprops: IEditBoxFile) => {
     valueType,
     allowEdit,
     onSave,
-    canConnectParameter,
-    connectParameter,
   }: IEditBoxFile = { ...EditBoxFileDefaults, ...userprops };
-  const [name, setName] = React.useState(value);
+  const displayValue =
+    typeof value === 'string'
+      ? value
+      : [value?.['Folder'], value?.['Filename']].filter(Boolean).join('/');
+  const [name, setName] = React.useState(displayValue);
   const [hasChanged, setHasChanged] = React.useState(false);
 
   const onChangeByEdit = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -278,17 +277,8 @@ export const EditBoxFile = (userprops: IEditBoxFile) => {
   };
 
   const saveFileStruct = (v: string) => {
-    let filename = '';
-    let folder = '';
     if (v === undefined) return;
-    if (typeof v === 'string') {
-      filename = v.substring(v.lastIndexOf(path_sep()) + 1) ?? '';
-      folder = v.substring(0, v.lastIndexOf(path_sep())) ?? '';
-    }
-    onSave({
-      Filename: filename,
-      Folder: folder,
-    });
+    onSave(v);
   };
 
   const onBlur = () => {
@@ -338,8 +328,6 @@ interface IEditBoxFolder {
   valueType?: string;
   onSave?: (v) => void;
   allowEdit?: boolean;
-  canConnectParameter?: boolean;
-  connectParameter?: () => void;
 }
 
 const EditBoxFolderDefaults: IEditBoxFolder = {
@@ -348,7 +336,6 @@ const EditBoxFolderDefaults: IEditBoxFolder = {
   valueType: 'string',
   allowEdit: true,
   onSave: () => {},
-  canConnectParameter: false,
 };
 
 export const EditBoxFolder = (userprops: IEditBoxFolder) => {
@@ -358,8 +345,6 @@ export const EditBoxFolder = (userprops: IEditBoxFolder) => {
     valueType,
     allowEdit,
     onSave,
-    canConnectParameter,
-    connectParameter,
   }: IEditBoxFolder = { ...EditBoxFolderDefaults, ...userprops };
   const [name, setName] = React.useState(value);
   const [hasChanged, setHasChanged] = React.useState(false);
@@ -421,23 +406,6 @@ export const EditBoxFolder = (userprops: IEditBoxFolder) => {
       margin="none"
       fullWidth
     />
-  );
-};
-
-const ConnectParameter = (props: { id; connectParameter }) => {
-  return (
-    <span
-      id={props.id}
-      style={{
-        cursor: 'pointer',
-        fontSize: '0.8em',
-      }}
-      onClick={() => props.connectParameter()}
-    >
-      <Typography variant="key" sx={{ marginLeft: '5px' }}>
-        <FontAwesomeIcon icon={faLink} />
-      </Typography>
-    </span>
   );
 };
 

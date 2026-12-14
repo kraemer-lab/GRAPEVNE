@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { builderSetTerminalMounted } from 'redux/actions/builder';
 import { useAppDispatch, useAppSelector } from 'redux/store/hooks';
 
-import 'xterm/css/xterm.css';
+import '@xterm/xterm/css/xterm.css';
 
 const terminalAPI = window.terminalAPI;
 
@@ -24,8 +24,7 @@ const TerminalWindow = (props) => {
 
     const terminal = props.terminal;
     terminal.open(xtermRef.current);
-
-    terminalAPI.sendData('clear\r\n');
+    terminal.clear();
 
     terminal.onData((data) => {
       terminalAPI.sendData(data);
@@ -33,6 +32,9 @@ const TerminalWindow = (props) => {
     terminalAPI.receiveData((event, data) => {
       terminal.write(data);
     });
+    // Start the isolated application shell lazily. This does not source the
+    // user's interactive rc files, so it cannot attach to tmux by accident.
+    terminalAPI.start().catch((err) => console.error('Unable to start terminal:', err));
 
     terminal_mounted = true;
     dispatch(builderSetTerminalMounted(true));

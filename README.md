@@ -11,11 +11,44 @@ built around the [Snakemake](https://snakemake.github.io/) workflow manager.
 
 ## Quick start
 
-Download GRAPEVNE from [github releases](https://github.com/kraemer-lab/GRAPEVNE/releases) and launch the application. Click `Load Modules` to see what's available by default, then drag-and-drop to get started!
+Download GRAPEVNE from [github releases](https://github.com/kraemer-lab/GRAPEVNE/releases) and launch the application. The default repository is [`kraemer-lab/grapevne-modules`](https://github.com/kraemer-lab/grapevne-modules). Open **Workflow**, drag the **Hello** module onto the canvas and choose **Build & Run → Test build**.
 
-![image](./docs/images/helloworld.gif)
+See the [quick start](https://grapevne.readthedocs.io/en/latest/getting_started/quickstart.html) for the Hello World walkthrough, the TutorialBuilder workflow and the Dengue pipeline case study.
 
-Check out our [tutorial workflows](https://grapevne.readthedocs.io/en/latest/getting_started/quickstart.html) and extended features in our [documentation](https://GRAPEVNE.readthedocs.io).
+## Repository documentation
+
+Maintainers and coding agents should start with:
+
+- [AGENTS.md](AGENTS.md) — build/test commands, repository conventions and known traps.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — component map, data flows, contracts and security boundaries.
+- [TECH_DEBT.md](TECH_DEBT.md) — defect and technical-debt register (`TD-xxx`).
+- [REFRESH_PLAN.md](REFRESH_PLAN.md) — staged plan for updating and maintaining the repository.
+- [MIGRATION_PATH.md](MIGRATION_PATH.md) — broader architectural changes and compatibility-aware migration path.
+- [CHANGELOG.md](CHANGELOG.md) — release notes for the v2 reset.
+- [rfc/](rfc/README.md) — contract v2, module repository v2 and core/CLI design records.
+- [adr/](adr/README.md) — accepted architecture decisions.
+
+## Project status
+
+The Node-first redesign is being developed and tested on a development fork,
+targeting a **0.5.0 pre-release**. Canonical upstream
+`kraemer-lab/GRAPEVNE` remains read-only until the complete reset is accepted;
+see [MIGRATION_PATH.md](MIGRATION_PATH.md) and [AGENTS.md](AGENTS.md) §8.
+
+- `schema/` contains the v2 contract.
+- `core/` is the TypeScript/Node v2 core (schema/model/repository validation,
+  flat/composite build, lockfile, Node Git, Snakemake CLI adapter and `gvne` CLI).
+- Electron discovers local and remote v2 repositories, builds and runs v2 scenes
+  through the core, fetches/caches remote modules, edits and forks composite
+  modules, and saves/loads v2 scenes. The default repository is
+  [`kraemer-lab/grapevne-modules`](https://github.com/kraemer-lab/grapevne-modules),
+  which includes HelloWorld, TutorialBuilder, Dengue DTA and Dengue HyPhy v2
+  workflows.
+- v1 formats and the v1 importer have been removed (ADR-0009).
+- Python is kept only as the external Snakemake/conda execution runtime.
+  PyInstaller and the Python application sidecar have been removed (ADR-0007).
+- The app bundles a pinned micromamba binary and creates a pinned Snakemake v9
+  environment on first run under the user data directory (ADR-0008).
 
 ## Have a question?
 

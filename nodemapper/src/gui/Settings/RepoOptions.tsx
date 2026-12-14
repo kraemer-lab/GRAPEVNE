@@ -7,7 +7,6 @@ import {
   GridColDef,
   GridRowId,
   GridRowSelectionModel,
-  useGridApiRef,
 } from '@mui/x-data-grid';
 import { GithubMenu } from 'gui/Settings/RepoGhIndicator';
 import { builderLogEvent, settingsSetRepositoryTarget } from 'redux/actions';
@@ -20,9 +19,10 @@ import FolderOutlinedIcon from '@mui/icons-material/FolderOutlined';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
 
+import Toolbar from 'components/layout/Toolbar';
 import { DialogPrompt } from 'components/DialogPrompt';
 import { DialogWait } from 'components/DialogWait';
 
@@ -46,7 +46,6 @@ const RepoOptions = () => {
   const [clonePath, setClonePath] = useState<string>('');
   const containerRef = useRef(null);
 
-  const apiRef = useGridApiRef();
   const pendingLabelChangeRef = useRef<{ oldId: string; newId: string } | null>(null);
 
   const initialColumns: GridColDef[] = [
@@ -109,40 +108,56 @@ const RepoOptions = () => {
         }}
       >
         {params.value ? (
-          <CheckCircleIcon style={{ color: 'green' }} />
+          <CheckCircleIcon sx={{ color: 'success.main' }} />
         ) : (
-          <HighlightOffIcon style={{ color: 'grey' }} />
+          <HighlightOffIcon sx={{ color: 'text.disabled' }} />
         )}
       </Box>
     );
   };
 
   const UrlDisplay = (params: any) => {
-    if (params.row.type !== 'local') return params.formattedValue;
+    const value = String(params.row.url ?? '');
+    if (params.row.type === 'github') {
+      return (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, width: '100%' }}>
+          <Box sx={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {value}
+          </Box>
+          {value.length > 0 && <GithubMenu repo={value} branch="main" />}
+        </Box>
+      );
+    }
 
     const handlePickFolder = async () => {
-      const folderPaths = await displayAPI.SelectFolder(params.row.url ?? '');
+      const folderPaths = await displayAPI.SelectFolder(value);
       if (!folderPaths || folderPaths.length === 0) return;
       const chosen = folderPaths[0];
-
-      // Build next Redux state from the *latest* repositories
       const current = repoSettingsRef.current;
       const updated = current.map((r) =>
         r.label === (params.row.id ?? params.row.label) ? { ...r, repo: chosen } : r,
       );
-
       dispatch(settingsSetRepositoryTarget(updated));
     };
 
     return (
-      <Box sx={{ display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'center' }}>
-        <Box sx={{ width: '100%', height: '100%', textAlign: 'left', overflowX: 'hidden' }}>
-          {params.row.url}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, width: '100%' }}>
+        <Box
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {value}
         </Box>
-        {params.row.url.length > 0 && <GithubMenu repo={params.row.url} branch="main" />}
-        <IconButton onClick={handlePickFolder} disableRipple disableFocusRipple tabIndex={-1}>
-          <FolderOutlinedIcon />
-        </IconButton>
+        <Tooltip title="Choose local folder">
+          <IconButton onClick={handlePickFolder} size="small">
+            <FolderOutlinedIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
       </Box>
     );
   };
@@ -162,7 +177,7 @@ const RepoOptions = () => {
       ...repoSettings,
       {
         active: true,
-        type: '', // github | local
+        type: 'local', // github | local
         label: NextLabel(), // user label for the repo
         listing_type: 'DirectoryListing',
         repo: '', // github repo or local path
@@ -249,7 +264,7 @@ const RepoOptions = () => {
     const getMasterRepoList = async () => {
       const url = getMasterRepoListURL();
       return await axios
-        .get(url)
+        .get(url, { timeout: 30_000 })
         .then((response) => {
           return response.data;
         })
@@ -344,7 +359,6 @@ const RepoOptions = () => {
         }}
       />
 
-      <Typography variant="h6">Repository List</Typography>
       <Box
         ref={containerRef}
         sx={{
@@ -365,52 +379,48 @@ const RepoOptions = () => {
           hideFooter={true}
         />
       </Box>
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'row',
-          width: '100%',
-        }}
-      >
-        <Box display="flex" flexDirection="row" width="100%" justifyContent="flex-end">
+      <Toolbar
+        left={
           <Button
             id="buttonBuilderSettingsRepositoryLoadMasterList"
             onClick={() => ReloadMasterList()}
-            sx={{ marginRight: '5px' }}
             size="small"
-            variant="contained"
+            variant="text"
           >
-            RELOAD MASTER LIST
+            Reload master list
           </Button>
-          <Button
-            id="buttonBuilderSettingsRepositoryListAddItem"
-            onClick={() => AddItem()}
-            sx={{ marginRight: '5px' }}
-            size="small"
-            variant="contained"
-          >
-            ADD
-          </Button>
-          <Button
-            id="buttonBuilderSettingsRepositoryListCloneRepo"
-            onClick={() => CloneRepo()}
-            sx={{ marginRight: '5px' }}
-            size="small"
-            variant="contained"
-          >
-            CLONE
-          </Button>
-          <Button
-            id="buttonBuilderSettingsRepositoryListRemoveItem"
-            onClick={() => RemoveItem()}
-            disabled={rowSelectionModel.ids.size === 0}
-            size="small"
-            variant="contained"
-          >
-            REMOVE
-          </Button>
-        </Box>
-      </Box>
+        }
+        right={
+          <>
+            <Button
+              id="buttonBuilderSettingsRepositoryListAddItem"
+              onClick={() => AddItem()}
+              size="small"
+              variant="contained"
+            >
+              Add
+            </Button>
+            <Button
+              id="buttonBuilderSettingsRepositoryListCloneRepo"
+              onClick={() => CloneRepo()}
+              size="small"
+              variant="outlined"
+            >
+              Clone
+            </Button>
+            <Button
+              id="buttonBuilderSettingsRepositoryListRemoveItem"
+              onClick={() => RemoveItem()}
+              disabled={rowSelectionModel.ids.size === 0}
+              size="small"
+              color="error"
+              variant="text"
+            >
+              Remove
+            </Button>
+          </>
+        }
+      />
     </Box>
   );
 };

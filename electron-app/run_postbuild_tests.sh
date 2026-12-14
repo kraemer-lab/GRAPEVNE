@@ -14,11 +14,18 @@ done
 
 RUNNER_OS=${RUNNER_OS:-$(uname)}
 
-# install miniforge if not already installed
-if ! command -v mamba &> /dev/null
-then
-    source ./install_miniforge.sh
+# Keep the repository root available to tests even when the Windows branch
+# copies electron-app to a different drive/folder.
+if [[ "$RUNNER_OS" == "Windows" ]]; then
+    export GRAPEVNE_REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd -W)"
+else
+    export GRAPEVNE_REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 fi
+
+if [ ! -x node_modules/electron-chromedriver/bin/chromedriver ] && [ ! -x node_modules/electron-chromedriver/bin/chromedriver.exe ]; then
+    node node_modules/electron-chromedriver/download-chromedriver.js
+fi
+export PATH="$(pwd)/node_modules/electron-chromedriver/bin:$PATH"
 
 # launch GRAPEVNE in the background and in debug mode
 PKG=$(ls ./out | grep GRAPEVNE)

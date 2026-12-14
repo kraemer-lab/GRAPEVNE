@@ -2,6 +2,7 @@ import { createAction } from '@reduxjs/toolkit';
 import { Node } from 'gui/Builder/components/Flow';
 import { Edge } from 'reactflow';
 import { IModulesList } from 'redux/reducers/builder';
+import { ISceneTab, IWorkflowParameter } from 'redux/types';
 
 export const builderSetNodes = createAction<Node[]>('builder/set-nodes');
 export const builderAddNode = createAction<Node>('builder/add-node');
@@ -40,7 +41,6 @@ export const builderAddLink = createAction<Record<string, any> | undefined>('bui
 export const builderNodeSelected = createAction<Node>('builder/node-selected');
 export const builderNodeSelectedByID = createAction<string>('builder/node-selected-by-id');
 export const builderNodeDeselected = createAction('builder/node-deselected');
-export const builderSetConfigFiles = createAction<string[]>('builder/set-config-files');
 export const builderOpenResultsFolder = createAction('builder/open-results-folder');
 export const builderUpdateWorkdir = createAction<string>('builder/update-workdir');
 export const builderLoadScene = createAction('builder/load-scene');
@@ -48,3 +48,20 @@ export const builderSaveScene = createAction('builder/save-scene');
 export const builderSetModulesLoading = createAction<boolean>('builder/set-modules-loading');
 export const builderSetTerminalMounted = createAction<boolean>('builder/set-terminal-mounted');
 export const builderSetSelectedNodes = createAction<Node[]>('builder/set-selected-nodes');
+export const builderOpenComposite = createAction<string>('builder/open-composite');
+export const builderAddSceneTab = createAction<ISceneTab>('builder/add-scene-tab');
+export const builderActivateSceneTab = createAction<string>('builder/activate-scene-tab');
+export const builderCloseSceneTab = createAction<string>('builder/close-scene-tab');
+export const builderSaveModuleScene = createAction('builder/save-module-scene');
+export const builderForkModule = createAction<string>('builder/fork-module');
+export const builderSetWorkflowParameters = createAction<Record<string, IWorkflowParameter>>(
+  'builder/set-workflow-parameters',
+);
+export const builderBindNodeParam = createAction<{ keys: string[]; param: string }>(
+  'builder/bind-node-param',
+);
+export const builderUnbindNodeParam = createAction<string[]>('builder/unbind-node-param');
+export const builderUpdateWorkflowParameterReferences = createAction<{
+  renames: Record<string, string>;
+  removed: string[];
+}>('builder/update-workflow-parameter-references');

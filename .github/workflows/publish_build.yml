@@ -15,28 +15,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - uses: nanasess/setup-chromedriver@v2
-        with:
-          chromedriver-version: "138.0.7204.243"
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - name: Install the latest version of uv
-        uses: astral-sh/setup-uv@v2
+          node-version: 24
       - name: install MacOS (M1) build dependencies
         shell: bash
         run: |
           if [ "$RUNNER_OS" == "macOS" ] && [ "$RUNNER_ARCH" == "ARM64" ]; then
             brew install pango
           fi
-      # setuptools needs to be available globally for the yarn build script
-      - name: Install setuptools
-        shell: bash
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install setuptools
       - name: build
         working-directory: ./electron-app
         shell: bash
@@ -50,19 +35,9 @@ jobs:
       - name: tmate debugging
         uses: mxschmitt/action-tmate@v3
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.debug_enabled }}
-      # Install conda for post-build tests
-      - name: Set up Miniconda
-        uses: conda-incubator/setup-miniconda@v3
-        with:
-          activate-environment: build
-          miniforge-version: latest
-          auto-update-conda: true
-          auto-activate-base: true
-          python-version: "3.13"
-          use-mamba: true
       - name: postbuild-tests
         working-directory: ./electron-app
-        shell: bash -el {0}  # required to sustain the conda environment
+        shell: bash
         # 'yarn package' is only run to allow run_postbuild_tests.sh to run before
         # the package is pushed for publishing ('yarn run publish' builds and
         # publishes in one step)

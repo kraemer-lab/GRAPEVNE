@@ -5,7 +5,7 @@ import { DialogConfirm } from 'components/DialogConfirm';
 import { NestedMenuItem, useMenu } from 'components/DropdownMenu';
 import React, { forwardRef } from 'react';
 import { useAppDispatch, useAppSelector } from 'redux/store/hooks';
-import { HeaderDialogPromptProps } from '../Header';
+import { HeaderDialogPromptProps } from '../header-types';
 
 interface MenuBuildModuleProps {
   label: string;

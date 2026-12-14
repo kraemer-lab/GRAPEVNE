@@ -2,6 +2,7 @@ type Event = unknown;
 export type Query = Record<string, unknown>;
 
 export type TerminalAPI = {
+  start: () => Promise<Query>;
   sendData: (data: string) => void;
   receiveData: (callback: (event: Event, data: string) => void) => void;
 };
@@ -18,31 +19,31 @@ export type BuilderAPI = {
   BuildAndRun: (query: Query) => Promise<Query>;
   CleanBuildFolder: (query: Query) => Promise<Query>;
   GetRemoteModules: (query: Query) => Promise<Query>;
-  GetRemoteModuleConfig: (query: Query) => Promise<Query>;
-  GetModuleConfigFilesList: (query: Query | string) => Promise<string[]>;
+  GetModuleScene: (query: Query) => Promise<Query>;
+  SaveModuleScene: (query: Query) => Promise<Query>;
+  ForkModule: (query: Query) => Promise<Query>;
   OpenResultsFolder: (workdir: string) => Promise<Query>;
   logEvent: (callback: (event: Event, data: string) => void) => void;
-  GetFile: (filename: string) => Promise<string>;
-  GetConfigFilenameFromSnakefile: (filename: Query | string) => Promise<string>;
   CreateFolder: (folder: string) => Promise<Query>;
-};
-
-export type RunnerAPI = {
-  Build: (query: Query) => Promise<Query>;
-  DeleteResults: (query: Query) => Promise<Query>;
-  Lint: (query: Query) => Promise<Query>;
-  LoadWorkflow: (query: Query) => Promise<Query>;
-  Tokenize: (query: Query) => Promise<Query>;
-  TokenizeLoad: (query: Query) => Promise<Query>;
-  JobStatus: (query: Query) => Promise<Query>;
-  Launch: (query: Query) => Promise<Query>;
-  CheckNodeDependencies: (query: Query) => Promise<Query>;
 };
 
 export type NewModuleAPI = {
   Build: (query: Query) => Promise<Query>;
+  Load: (query: Query) => Promise<Query>;
   CondaSearch: (query: Query) => Promise<Query>;
   OpenModuleFolder: (folder: string) => Promise<Query>;
+};
+
+export type RuntimeAPI = {
+  Status: () => Promise<Query>;
+  Ensure: () => Promise<Query>;
+  Cancel: () => Promise<Query>;
+  OnProgress: (callback: (line: string) => void) => void;
+  OffProgress: () => void;
+};
+
+export type EnvAPI = {
+  devRepo: string;
 };
 
 export type SettingsAPI = {
@@ -65,8 +66,9 @@ declare global {
     terminalAPI: TerminalAPI;
     displayAPI: DisplayAPI;
     builderAPI: BuilderAPI;
-    runnerAPI: RunnerAPI;
     newmoduleAPI: NewModuleAPI;
     settingsAPI: SettingsAPI;
+    envAPI: EnvAPI;
+    runtimeAPI: RuntimeAPI;
   }
 }

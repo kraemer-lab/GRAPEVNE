@@ -1,6 +1,8 @@
 import { createAction } from '@reduxjs/toolkit';
 
 export const newmoduleBuild = createAction('newmodule/build');
+export const newmoduleLoad = createAction<string>('newmodule/load');
+export const newmoduleUpdateBuild = createAction<Record<string, any>>('newmodule/update-build');
 export const newmoduleValidate = createAction('newmodule/validate');
 export const newmoduleClear = createAction('newmodule/clear');
 export const newmoduleOpenModuleFolder = createAction('newmodule/open-module-folder');

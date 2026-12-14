@@ -1,0 +1,21 @@
+schema_version: 2
+kind: module
+name: copy_run
+title: Copy run
+version: 1.0.0
+description: Copy an input file into the result namespace.
+ports:
+  - ref: in
+    label: Input
+    description: File to copy.
+    optional: false
+    multiple: false
+outputs:
+  - ref: out
+    namespace: out
+    label: Result
+params:
+  schema: params.schema.json
+  defaults: config/config.yaml
+entrypoint: workflow/Snakefile
+environment: workflow/envs/env.yaml

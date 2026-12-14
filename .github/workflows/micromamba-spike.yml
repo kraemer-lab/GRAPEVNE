@@ -1,0 +1,143 @@
+name: micromamba spike
+
+on:
+  workflow_dispatch:
+
+jobs:
+  unix:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Enable corepack
+        run: corepack enable
+      - name: Build core
+        working-directory: core
+        run: |
+          yarn install --immutable
+          yarn build
+      - name: Install micromamba
+        shell: bash
+        run: |
+          set -euo pipefail
+          SPIKE="$RUNNER_TEMP/gvne-micromamba-spike"
+          rm -rf "$SPIKE"
+          mkdir -p "$SPIKE/runtime"
+          case "$(uname -s)-$(uname -m)" in
+            Darwin-arm64) PLATFORM=osx-arm64 ;;
+            Darwin-x86_64) PLATFORM=osx-64 ;;
+            Linux-x86_64) PLATFORM=linux-64 ;;
+            Linux-aarch64) PLATFORM=linux-aarch64 ;;
+            *) echo "Unsupported platform: $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+          esac
+          curl -Ls "https://micro.mamba.pm/api/micromamba/$PLATFORM/latest" | tar -xj -C "$SPIKE/runtime" bin/micromamba
+          "$SPIKE/runtime/bin/micromamba" --version
+          echo "SPIKE=$SPIKE" >> "$GITHUB_ENV"
+      - name: Create Snakemake environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          export MAMBA_ROOT_PREFIX="$SPIKE/root"
+          "$SPIKE/runtime/bin/micromamba" create -y -p "$SPIKE/env" \
+            -c conda-forge -c bioconda --override-channels --strict-channel-priority \
+            python=3.13 'snakemake>=9,<10'
+          "$SPIKE/env/bin/snakemake" --version
+      - name: Install conda shims
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$SPIKE/shims" "$SPIKE/conda-root/bin" "$SPIKE/conda-prefix"
+          cp .github/micromamba-spike/shims/* "$SPIKE/shims/"
+          cp .github/micromamba-spike/shims/activate "$SPIKE/conda-root/bin/activate"
+          chmod +x "$SPIKE/shims/conda" "$SPIKE/shims/activate" "$SPIKE/conda-root/bin/activate"
+      - name: Build spike workflow
+        shell: bash
+        working-directory: core
+        run: |
+          set -euo pipefail
+          yarn gvne build ../.github/micromamba-spike/repo/scenes/smoke.json \
+            --repo ../.github/micromamba-spike/repo -o "$SPIKE/build"
+      - name: Run native micromamba workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$SPIKE/build"
+          PATH="$SPIKE/shims:$SPIKE/env/bin:$PATH" \
+            MAMBA_ROOT_PREFIX="$SPIKE/root" \
+            GRAPEVNE_MICROMAMBA="$SPIKE/runtime/bin/micromamba" \
+            GRAPEVNE_CONDA_ROOT="$SPIKE/conda-root" \
+            GRAPEVNE_RUNTIME_PYTHON="$SPIKE/env/bin/python" \
+            "$SPIKE/env/bin/snakemake" --use-conda --conda-prefix "$SPIKE/conda-prefix" --cores 1
+          test -f results/python_smoke/result.txt
+          grep -q 'conda-prefix' results/python_smoke/result.txt
+
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Enable corepack
+        shell: pwsh
+        run: corepack enable
+      - name: Build core
+        shell: pwsh
+        working-directory: core
+        run: |
+          yarn install --immutable
+          yarn build
+      - name: Install micromamba
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $spike = Join-Path $env:RUNNER_TEMP 'gvne-micromamba-spike'
+          if (Test-Path $spike) { Remove-Item $spike -Recurse -Force }
+          New-Item -ItemType Directory $spike | Out-Null
+          $mamba = "$spike\micromamba.exe"
+          curl.exe -L --fail --retry 3 --max-time 300 -o $mamba 'https://github.com/mamba-org/micromamba-releases/releases/latest/download/micromamba-win-64.exe'
+          if (-not (Test-Path $mamba)) { throw 'micromamba.exe not found' }
+          & $mamba --version
+          "SPIKE=$spike" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Create Snakemake environment
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:MAMBA_ROOT_PREFIX = "$env:SPIKE\root"
+          & "$env:SPIKE\micromamba.exe" create -y -p "$env:SPIKE\env" -c conda-forge -c bioconda --override-channels --strict-channel-priority python=3.13 'snakemake>=9,<10'
+          & "$env:SPIKE\env\Scripts\snakemake.exe" --version
+      - name: Install conda shims
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory "$env:SPIKE\shims" | Out-Null
+          New-Item -ItemType Directory "$env:SPIKE\conda-root\Scripts" | Out-Null
+          New-Item -ItemType Directory "$env:SPIKE\conda-prefix" | Out-Null
+          Copy-Item .github/micromamba-spike/shims/* "$env:SPIKE\shims\" -Recurse
+          Copy-Item .github/micromamba-spike/shims/activate.bat "$env:SPIKE\conda-root\Scripts\activate.bat"
+      - name: Build spike workflow
+        shell: pwsh
+        working-directory: core
+        run: |
+          $ErrorActionPreference = 'Stop'
+          yarn gvne build ..\.github\micromamba-spike\repo\scenes\smoke.json --repo ..\.github\micromamba-spike\repo -o "$env:SPIKE\build"
+      - name: Run native Windows micromamba workflow
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PATH = "$env:SPIKE\shims;$env:SPIKE\env\Scripts;$env:SPIKE\env;$env:PATH"
+          $env:MAMBA_ROOT_PREFIX = "$env:SPIKE\root"
+          $env:GRAPEVNE_MICROMAMBA = "$env:SPIKE\micromamba.exe"
+          $env:GRAPEVNE_CONDA_ROOT = "$env:SPIKE\conda-root"
+          $env:GRAPEVNE_RUNTIME_PYTHON = "$env:SPIKE\env\python.exe"
+          Set-Location "$env:SPIKE\build"
+          & "$env:SPIKE\env\Scripts\snakemake.exe" --use-conda --conda-prefix "$env:SPIKE\conda-prefix" --cores 1
+          if (-not (Test-Path 'results\python_smoke\result.txt')) { throw 'Result file not created' }
+          $prefix = Get-Content 'results\python_smoke\result.txt' -Raw
+          if ($prefix -notlike '*conda-prefix*') { throw "Unexpected Python prefix: $prefix" }

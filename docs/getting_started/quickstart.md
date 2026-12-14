@@ -1,45 +1,36 @@
-# Quickstart
+# Quick start
 
-This guide will help you get up-and-running with GRAPEVNE.
+1. Download and launch GRAPEVNE.
+2. Open **Workflow** from the left navigation.
+3. Wait for the default repository, [`kraemer-lab/grapevne-modules`](https://github.com/kraemer-lab/grapevne-modules),
+   to load.
+4. Drag the **Hello** module onto the canvas.
+5. Select the module and review its configuration.
+6. Open **Build & Run** and choose **Test build**.
 
-1. Download GRAPEVNE (see [Installation](#installation))
-2. Open GRAPEVNE on your local machine
-3. Select 'HelloWorld' from the Projects dropdown (or type 'Hello' into the module search bar)
-4. Drag-and-drop the 'Hello' module onto the canvas
-5. Click 'Build & Run' - 'Test Build'
+The first test build creates a local Snakemake v9 runtime under your user data
+directory. This requires network access and can take a few minutes. Later runs
+reuse the prepared runtime.
 
-See the [Troubleshooting](#troubleshooting) section if you encounter any issues.
+The Hello module writes `results/hello/hello.txt`. Use **Open results** to open
+the generated results folder. Build and run output is shown in the **Log** and
+**Terminal** tabs below the canvas.
 
-The full process is illustrated below:
-![Hello World](../images/helloworld.gif)
+## Next steps
 
-(troubleshooting)=
+- [TutorialBuilder workflow](../guides/walkthroughs/tutorial.md)
+- [Dengue pipeline](../guides/walkthroughs/dengue.md)
+- [Build and distribute a workflow](build_a_workflow.md)
+- [Run an exported workflow](run_workflow.md)
+
 ## Troubleshooting
-
-### GRAPEVNE does not start after download
-
-Ensure that you have downloaded the most recent version (see [Installation](#installation)) and that you have not renamed the binary (executable or .app file).
 
 ### The module list does not appear
 
-This quickstart guide assumes that you have just downloaded GRAPEVNE and are using the default repository. If any problems occur, it is likely that the repository is not set up correctly. Go to `Settings` (from the side navigation bar) and under `Repository List` check that you have the following repository set up and enabled (or click `Reload Master List` to reset to the defaults):
-```yaml
-Label: kraemer-lab
-Type: github
-URL: kraemer-lab/vneyard
-```
+Open **Settings → Sources** and check that the default repository is active and
+has the URL `kraemer-lab/grapevne-modules`.
 
-![Repository List](images/repo_settings.png)
+### The Hello module does not run
 
-
-### The 'Hello' module does not appear in the module list
-
-Ensure that you have the correct repository set up (see above) and that the repository is enabled in the `Repository List` settings. You may have other repositories listed that can be disabled for testing.
-
-### The 'Hello' module does not run
-
-Try cleaning the build folder before running the module. This can be done by clicking the 'Delete Test Build' button in the 'Build & Run' drop-down, then trying the `Test Build` again.
-
-### The problem is not listed above
-
-Please see our list of [known issues](https://github.com/kraemer-lab/GRAPEVNE/issues) on GitHub, and consider reporting the problem back to the developers.
+Choose **Build & Run → Delete test build**, then try **Test build** again. The
+first run may still be preparing the Snakemake runtime.

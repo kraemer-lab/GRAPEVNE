@@ -25,6 +25,7 @@ export interface INewModuleBuildSettings {
 
 export interface INewModuleStateConfig {
   name: string;
+  version?: string;
   foldername: string;
   repo: string;
   project: string;

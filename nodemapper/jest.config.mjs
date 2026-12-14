@@ -18,7 +18,7 @@ export default {
     '^gui/(.*)$': '<rootDir>/src/gui/$1',
     '^.+\\.module\\.(css|sass|scss)$': 'identity-obj-proxy',
     '\\.(css|sass|scss)$': '<rootDir>/test/__mocks__/styleMock.js',
-    '\\.(gif|ttf|eot|svg|png|jpg|jpeg|webp)$': '<rootDir>/test/__mocks__/fileMock.js',
+    '\\.(gif|ttf|eot|svg|png|jpg|jpeg|webp)$': '<rootDir>/test/__mocks__/fileMocks.js',
     '^react-lazylog$': '<rootDir>/test/__mocks__/react-lazylog.js',
   },
 };

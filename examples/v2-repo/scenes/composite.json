@@ -1,0 +1,53 @@
+{
+  "schema_version": 2,
+  "nodes": [
+    {
+      "id": "touch",
+      "type": "source",
+      "name": "Touch",
+      "source": {
+        "type": "local",
+        "repo": "test-repo",
+        "manifest_version": 2,
+        "path": "modules/Tutorial/touch",
+        "ref": {
+          "kind": "branch",
+          "value": "main"
+        }
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "pipeline",
+      "type": "module",
+      "name": "Pipeline",
+      "source": {
+        "type": "local",
+        "repo": "test-repo",
+        "manifest_version": 2,
+        "path": "modules/Tutorial/pipeline",
+        "ref": {
+          "kind": "branch",
+          "value": "main"
+        }
+      },
+      "position": {
+        "x": 250,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "source": "touch",
+      "target": "pipeline",
+      "sourceHandle": "Out",
+      "targetHandle": "in"
+    }
+  ],
+  "groups": []
+}

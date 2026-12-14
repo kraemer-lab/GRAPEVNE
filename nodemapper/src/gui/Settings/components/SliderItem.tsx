@@ -1,7 +1,7 @@
-import Box from '@mui/material/Box';
 import Slider from '@mui/material/Slider';
-import Typography from '@mui/material/Typography';
 import React from 'react';
+
+import FormRow from 'components/layout/FormRow';
 
 interface ISliderItem {
   id: string;
@@ -12,7 +12,6 @@ interface ISliderItem {
   step: number;
   valueLabelDisplay: 'auto' | 'on' | 'off';
   onChange: (e: Event, value: number | number[]) => void;
-  labelWidth: string;
 }
 
 const SliderItem = ({
@@ -24,37 +23,19 @@ const SliderItem = ({
   step,
   valueLabelDisplay,
   onChange,
-  labelWidth,
-}: ISliderItem) => {
-  return (
-    <Box
-      style={{
-        display: 'flex',
-        gap: '10px',
-        flexDirection: 'row',
-      }}
-    >
-      <Box
-        style={{
-          width: labelWidth,
-          textAlign: 'right',
-          alignSelf: 'center',
-        }}
-      >
-        <Typography variant="body1">{label}</Typography>
-      </Box>
-      <Slider
-        id={id}
-        value={value}
-        min={min}
-        max={max}
-        step={step}
-        valueLabelDisplay={valueLabelDisplay}
-        onChange={onChange}
-        style={{ width: '100%' }}
-      />
-    </Box>
-  );
-};
+}: ISliderItem) => (
+  <FormRow label={label} htmlFor={id}>
+    <Slider
+      id={id}
+      value={value}
+      min={min}
+      max={max}
+      step={step}
+      valueLabelDisplay={valueLabelDisplay}
+      onChange={onChange}
+      sx={{ mt: 1 }}
+    />
+  </FormRow>
+);
 
 export default SliderItem;
