@@ -400,6 +400,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@babel/helper-plugin-utils@npm:^7.29.17":
+  version: 7.29.17
+  resolution: "@babel/helper-plugin-utils@npm:7.29.17"
+  checksum: 10c0/29ec715e6852a03f97f9ccb0245b10a4f4109b6c71f304f52561928f4935637417b5269babcc22bc119e100cb21350e3257cf3576b5621f6bbcf1c376ae8cc99
+  languageName: node
+  linkType: hard
+
 "@babel/helper-remap-async-to-generator@npm:^7.27.1":
   version: 7.27.1
   resolution: "@babel/helper-remap-async-to-generator@npm:7.27.1"
@@ -1146,16 +1153,16 @@ __metadata:
   linkType: hard
 
 "@babel/plugin-transform-modules-systemjs@npm:^7.28.5":
-  version: 7.28.5
-  resolution: "@babel/plugin-transform-modules-systemjs@npm:7.28.5"
+  version: 7.29.18
+  resolution: "@babel/plugin-transform-modules-systemjs@npm:7.29.18"
   dependencies:
-    "@babel/helper-module-transforms": "npm:^7.28.3"
-    "@babel/helper-plugin-utils": "npm:^7.27.1"
-    "@babel/helper-validator-identifier": "npm:^7.28.5"
-    "@babel/traverse": "npm:^7.28.5"
+    "@babel/helper-module-transforms": "npm:^7.29.17"
+    "@babel/helper-plugin-utils": "npm:^7.29.17"
+    "@babel/helper-validator-identifier": "npm:^7.29.17"
+    "@babel/traverse": "npm:^7.29.18"
   peerDependencies:
     "@babel/core": ^7.0.0-0
-  checksum: 10c0/7e8c0bcff79689702b974f6a0fedb5d0c6eeb5a5e3384deb7028e7cfe92a5242cc80e981e9c1817aad29f2ecc01841753365dd38d877aa0b91737ceec2acfd07
+  checksum: 10c0/bdad4c151ba7d5010153fd221b117ad9c53088d271f07b9b7cce1e369fccb3fa9c12349ccc17669c532a257e478cc9d27679884a051b8cd562e3c16737109524
   languageName: node
   linkType: hard
 
