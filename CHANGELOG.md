@@ -80,5 +80,6 @@ This is a pre-1.0 release and intentionally breaks v1 compatibility.
 - Existing v1 repositories must be converted to v2 before use. The v1 importer
   is not part of this release.
 
-The v2 reset was merged upstream on 2026-12-14. The `v0.5.0` release tag is
-created after final multi-OS release validation.
+The v2 reset was merged upstream on 2026-12-14. The `v0.5.0` pre-release was
+published on 2026-12-14 with Linux and Windows artifacts; macOS builds from
+source as described above.

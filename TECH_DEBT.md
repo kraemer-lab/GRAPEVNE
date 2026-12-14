@@ -116,8 +116,8 @@
 - Upstream open backlog: **22 issues + 15 pull requests** before the reset
   merge. Only the V1 EPIC (#291) carries a priority label; most issues are
   unlabelled and unmilestoned.
-- Upstream release state: last tag `v0.3.1`, package metadata `0.5.0`. The
-  `v0.5.0` tag is created after final release validation.
+- Upstream release state: `v0.5.0` pre-release (2026-12-14); package metadata
+  `0.5.0`. The previous release tag is `v0.3.1`.
 - **Development/testing policy:** development happens on a fork; validated
   changes merge upstream through pull requests. Triage the pre-reset bot PRs
   after cutover (see `AGENTS.md` §8 and `MIGRATION_PATH.md` §0.1).
