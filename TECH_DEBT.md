@@ -1350,7 +1350,8 @@ dependency-free `runtime/grapevne_helper.py`; it does not import or install
 but they are no longer shipped, and the obsolete packaged
 `electron-app/resources/grapevne_helper.py` bootstrap has been removed. A
 generated-workflow test asserts the helper is copied and no runtime install is
-performed.
+performed. `kraemer-lab/grapevne-py` was archived on 2026-12-14; its PyPI
+releases remain available for historical installs only and are unsupported.
 
 ### TD-071 — No declared support/deprecation policy for a no-user reset
 

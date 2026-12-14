@@ -110,10 +110,10 @@ constraints.
 4. **No active user base (assumption).** The maintainer reports the platform is
    not in active use. Compatibility remains a product choice; breaking changes
    are acceptable when recorded and migrated.
-5. **`grapevne` is dormant (assumption).** The PyPI package is unmaintained for
-   planning, though recent work is expected to refresh it. GRAPEVNE must not
-   block on upstream releases or runtime installation. Own the contract locally
-   and keep an optional adapter.
+5. **`grapevne` is retired.** The PyPI package and `grapevne-py` repository are
+   archived; releases remain for historical installs only. GRAPEVNE owns the
+   contract locally and does not depend on upstream releases or runtime
+   installation.
 
 *Terminology:* `grapevne` (lowercase) is the external PyPI helper package;
 **GRAPEVNE** (uppercase) is this desktop application/repository. “Refresh”
@@ -133,8 +133,10 @@ narrower than “everything must keep working forever”.
   obsolete OS versions, and arbitrary third-party v1 repository layouts.
 - Snakemake v8 remains a temporary fallback until v9 passes the parity gate;
   v9 is the intended default for the 0.5.0 reset release.
-- Existing module repositories (e.g. `kraemer-lab/vneyard`) may be **migrated or
-  replaced**; they are not a permanent schema constraint.
+- Existing module repositories may be **migrated or replaced**. The legacy
+  `kraemer-lab/vneyard` repository has been replaced by
+  `kraemer-lab/grapevne-modules` and archived; it is not a maintained schema
+  constraint.
 - The app remains local-first. A headless core may be usable in CI/notebooks,
   but this is not a move to a hosted service.
 - The Python runtime is limited to Snakemake/conda execution. The application
@@ -617,7 +619,7 @@ Only after the above are stable:
 - **Foreign WMS (#290):** Snakemake `handover` adapter after the execution
   adapter is mature.
 - **Governance/docs (#277/#257/#97/#6/#254):** DCO/CLA decision, DPG
-  registration, survey, example pipelines (kept in `vneyard`).
+  registration, survey, example pipelines (kept in `grapevne-modules`).
 
 ### Phase 6 — Upstream cutover (completed 2026-12-14)
 
