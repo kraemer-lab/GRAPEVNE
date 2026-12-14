@@ -46,6 +46,11 @@ describe('v2 smoke', () => {
     const options = new chrome.Options();
     options.debuggerAddress('localhost:9515');
     driver = new webdriver.Builder().forBrowser('chrome', '152').setChromeOptions(options).build();
+    await driver.manage().setTimeouts({
+      implicit: 0,
+      pageLoad: ONE_MINUTE,
+      script: 5 * ONE_MINUTE,
+    });
     await RedirectConsoleLog(driver);
   }, ONE_MINUTE);
 
