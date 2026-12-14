@@ -9,9 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Build documentation
@@ -21,9 +21,9 @@ jobs:
           cd docs
           make html
       - name: Lychee (link checker)
-        uses: lycheeverse/lychee-action@v1
+        uses: lycheeverse/lychee-action@v2
         with:
           # Check all markdown, html and reStructuredText files in repo (default).
           # The UC Davis GADM host intermittently stalls on large ZIP responses.
-          args: --base "${{ github.workspace }}" --verbose --no-progress --exclude 'https://geodata\.ucdavis\.edu/.*' './**/*.md' './**/*.html' './**/*.rst'
+          args: --verbose --no-progress --exclude 'https://geodata\.ucdavis\.edu/.*' './**/*.md' './**/*.html' './**/*.rst'
           fail: true
