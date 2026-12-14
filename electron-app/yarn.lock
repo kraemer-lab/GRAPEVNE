@@ -3888,21 +3888,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"baseline-browser-mapping@npm:^2.11.37":
-  version: 2.11.43
-  resolution: "baseline-browser-mapping@npm:2.11.43"
+"baseline-browser-mapping@npm:^2.11.37, baseline-browser-mapping@npm:^2.8.19":
+  version: 2.11.44
+  resolution: "baseline-browser-mapping@npm:2.11.44"
   bin:
     baseline-browser-mapping: dist/cli.cjs
-  checksum: 10c0/739b367cf1b73f0ebecfc30d47e6a1f1731713329868499d782aac84fe432b43dd5d77400f7a42339250bf4f78211f22377082f51ffee2c1177bda2fed33ecc4
-  languageName: node
-  linkType: hard
-
-"baseline-browser-mapping@npm:^2.8.19":
-  version: 2.8.23
-  resolution: "baseline-browser-mapping@npm:2.8.23"
-  bin:
-    baseline-browser-mapping: dist/cli.js
-  checksum: 10c0/5a63c1c241d288e5c79aa32a1cbea335b5af899172161aa9f9701a67c5b9b55ea3b3945a70a842385374627dde1de27504641bc95257d8c2e81f0c593c719121
+  checksum: 10c0/7dbbcc320456277c27212645bad35913271d06346de6aa79ae245c900db992feb7935814d922c1ddb24dfca0756187a27ec15306b7fff58d625da1877e85937d
   languageName: node
   linkType: hard
 
