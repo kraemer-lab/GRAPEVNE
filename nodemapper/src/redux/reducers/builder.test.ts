@@ -2,6 +2,9 @@ import {
   builderActivateSceneTab,
   builderAddSceneTab,
   builderCloseSceneTab,
+  builderLogEvent,
+  builderRunFinished,
+  builderRunStarted,
   builderSetEdges,
   builderSetNodes,
   builderSetWorkflowParameters,
@@ -48,4 +51,24 @@ test('scene tabs preserve independent root and nested graphs', () => {
     builderSetWorkflowParameters({ threshold: { type: 'number', default: 0.5 } }),
   );
   expect(state.workflow_parameters.threshold.default).toEqual(0.5);
+});
+
+test('run monitor tracks Snakemake progress and completion', () => {
+  let state = builderReducer(undefined, { type: '@@init' });
+  state = builderReducer(state, builderRunStarted({ startedAt: 1000 }));
+  state = builderReducer(state, builderLogEvent('rule copy_run:\n'));
+  expect(state.run.currentJob).toEqual('copy_run');
+  state = builderReducer(state, builderLogEvent('Finished job 0.\n1 of 2 steps (50%) done\n'));
+
+  expect(state.run.status).toEqual('running');
+  expect(state.run.currentJob).toBeUndefined();
+  expect(state.run.completed).toEqual(1);
+  expect(state.run.total).toEqual(2);
+
+  state = builderReducer(
+    state,
+    builderRunFinished({ status: 'succeeded', finishedAt: 2000 }),
+  );
+  expect(state.run.status).toEqual('succeeded');
+  expect(state.run.finishedAt).toEqual(2000);
 });

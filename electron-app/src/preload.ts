@@ -57,6 +57,7 @@ contextBridge.exposeInMainWorld('builderAPI', {
   BuildAndRun: (query: Query) => ipcRenderer.invoke('builder/build-and-run', query),
   CleanBuildFolder: (query: Query) => ipcRenderer.invoke('builder/clean-build-folder', query),
   GetRemoteModules: (query: Query) => ipcRenderer.invoke('builder/get-remote-modules', query),
+  ResolveModuleSource: (query: Query) => ipcRenderer.invoke('builder/resolve-module-source', query),
   GetModuleScene: (query: Query) => ipcRenderer.invoke('builder/get-module-scene', query),
   SaveModuleScene: (query: Query) => ipcRenderer.invoke('builder/save-module-scene', query),
   ForkModule: (query: Query) => ipcRenderer.invoke('builder/fork-module', query),

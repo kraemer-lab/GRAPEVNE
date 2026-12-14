@@ -190,6 +190,7 @@ app.whenReady().then(() => {
 
   // Builder
   ipcMain.handle('builder/get-remote-modules', handles.builder_GetRemoteModules);
+  ipcMain.handle('builder/resolve-module-source', handles.builder_ResolveModuleSource);
   ipcMain.handle('builder/get-module-scene', handles.builder_GetModuleScene);
   ipcMain.handle('builder/save-module-scene', handles.builder_SaveModuleScene);
   ipcMain.handle('builder/fork-module', handles.builder_ForkModule);

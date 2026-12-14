@@ -10,6 +10,7 @@ import {
   ForkV2Module,
   GetV2ModuleScene,
   IsV2Scene,
+  ResolveV2ModuleSource,
   RunV2Snakemake,
   SaveV2ModuleScene,
 } from './coreBridge';
@@ -118,6 +119,16 @@ export async function builder_GetRemoteModules(event: Event, query: Query) {
     };
   } catch (err) {
     return ErrorReturn(query.query as string, err as Query);
+  }
+}
+
+export async function builder_ResolveModuleSource(event: Event, query: Query) {
+  try {
+    const data = query['data'] as Query;
+    const body = await ResolveV2ModuleSource(data['source'] as Query);
+    return { query: query['query'], body, returncode: 0 };
+  } catch (err) {
+    return ErrorReturn(query['query'] as string, err as Query);
   }
 }
 

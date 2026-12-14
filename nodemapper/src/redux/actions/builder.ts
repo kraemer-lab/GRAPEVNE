@@ -28,7 +28,14 @@ export const builderBuildAndForceRunToModule = createAction<string>(
 );
 export const builderCleanBuildFolder = createAction('builder/clean-build-folder');
 export const builderGetRemoteModules = createAction('builder/get-remote-modules');
+export const builderResolveModuleSource = createAction<string>('builder/resolve-module-source');
 export const builderUpdateModulesList = createAction<IModulesList>('builder/update-modules-list');
+export const builderRunStarted = createAction<{ startedAt: number }>('builder/run-started');
+export const builderRunFinished = createAction<{
+  status: 'succeeded' | 'failed';
+  finishedAt: number;
+  error?: string;
+}>('builder/run-finished');
 export const builderCheckNodeDependencies = createAction<string>('builder/check-node-dependencies');
 export const builderUpdateStatusText = createAction<string>('builder/update-status-text');
 export const builderUpdateNodeInfo = createAction<string>('builder/update-node-info');

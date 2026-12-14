@@ -8,6 +8,9 @@ import {
   builderGetRemoteModules,
   builderLogEvent,
   builderNodeSelected,
+  builderResolveModuleSource,
+  builderRunFinished,
+  builderRunStarted,
   builderSetEdges,
   builderSetModulesLoading,
   builderSetNodes,
@@ -127,6 +130,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
 
         case 'builder/build-and-run':
           BuildAndRun({
+            dispatch,
             dispatchBool: dispatch,
             dispatchString: dispatch,
             snakemake_args: state.settings.snakemake_args,
@@ -142,6 +146,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
         case 'builder/build-and-run-to-module':
           BuildAndRunToModule({
             nodename: action.payload,
+            dispatch,
             dispatchBool: dispatch,
             dispatchString: dispatch,
             snakemake_args: state.settings.snakemake_args,
@@ -157,6 +162,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
         case 'builder/build-and-force-run-to-module':
           BuildAndForceRunToModule({
             nodename: action.payload,
+            dispatch,
             dispatchBool: dispatch,
             dispatchString: dispatch,
             snakemake_args: state.settings.snakemake_args,
@@ -255,6 +261,14 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchBool: dispatch,
             dispatchModulesList: dispatch,
             repo: state.settings.repositories,
+          });
+          break;
+
+        case 'builder/resolve-module-source':
+          ResolveModuleSource({
+            nodeId: action.payload,
+            dispatch,
+            state,
           });
           break;
 
@@ -525,6 +539,7 @@ const BuildAs = async ({
 };
 
 interface IBuildAndRun {
+  dispatch: any;
   dispatchBool: TPayloadBool;
   dispatchString: TPayloadString;
   snakemake_args: string;
@@ -537,6 +552,7 @@ interface IBuildAndRun {
 }
 
 const BuildAndRun = async ({
+  dispatch,
   dispatchBool,
   dispatchString,
   snakemake_args,
@@ -549,6 +565,7 @@ const BuildAndRun = async ({
 }: IBuildAndRun) => {
   dispatchString(builderUpdateStatusText('Building workflow and launching a test run...'));
   dispatchBool(builderBuildInProgress(true));
+  dispatch(builderRunStarted({ startedAt: Date.now() }));
   const app = BuilderEngine.Instance;
   let payload: { content: Record<string, unknown>; localRepositories: string[] };
   try {
@@ -557,6 +574,7 @@ const BuildAndRun = async ({
     const detail = String(error);
     dispatchString(builderUpdateStatusText(`Build failed: ${detail}`));
     dispatchString(builderLogEvent(`Build failed: ${detail}`));
+    dispatch(builderRunFinished({ status: 'failed', finishedAt: Date.now(), error: detail }));
     dispatchBool(builderBuildInProgress(false));
     return;
   }
@@ -585,16 +603,19 @@ const BuildAndRun = async ({
           .find((line) => line.trim()) ?? String(detail);
       dispatchString(builderUpdateStatusText(`Workflow run failed: ${firstLine}`));
       dispatchString(builderLogEvent(String(detail)));
+      dispatch(builderRunFinished({ status: 'failed', finishedAt: Date.now(), error: firstLine }));
       dispatchBool(builderBuildInProgress(false));
       return;
     }
     if (content['body']['workdir'] === undefined) {
       console.error('Missing workdir in response: ', content);
       dispatchString(builderUpdateStatusText('Workflow response malformed.'));
+      dispatch(builderRunFinished({ status: 'failed', finishedAt: Date.now() }));
       return;
     }
     dispatchString(builderUpdateWorkdir(content['body']['workdir'] as string));
     dispatchString(builderUpdateStatusText('Workflow complete.'));
+    dispatch(builderRunFinished({ status: 'succeeded', finishedAt: Date.now() }));
     dispatchBool(builderBuildInProgress(false));
   };
   callback(await builderAPI.BuildAndRun(query));
@@ -606,6 +627,7 @@ interface IBuildAndRunToModule extends IBuildAndRun {
 
 const BuildAndRunToModule = async ({
   nodename,
+  dispatch,
   dispatchBool,
   dispatchString,
   snakemake_args,
@@ -618,6 +640,7 @@ const BuildAndRunToModule = async ({
 }: IBuildAndRunToModule) => {
   dispatchString(builderUpdateStatusText('Building workflow and launching a test run...'));
   dispatchBool(builderBuildInProgress(true));
+  dispatch(builderRunStarted({ startedAt: Date.now() }));
   let payload: { content: Record<string, unknown>; localRepositories: string[] };
   try {
     payload = GraphPayload(nodes, edges, workflow_parameters, localRepositories, false);
@@ -625,6 +648,7 @@ const BuildAndRunToModule = async ({
     const detail = String(error);
     dispatchString(builderUpdateStatusText(`Build failed: ${detail}`));
     dispatchString(builderLogEvent(`Build failed: ${detail}`));
+    dispatch(builderRunFinished({ status: 'failed', finishedAt: Date.now(), error: detail }));
     dispatchBool(builderBuildInProgress(false));
     return;
   }
@@ -645,10 +669,12 @@ const BuildAndRunToModule = async ({
     if (content['returncode'] !== 0) {
       // Report error
       dispatchString(builderUpdateStatusText('Workflow run FAILED.'));
+      dispatch(builderRunFinished({ status: 'failed', finishedAt: Date.now() }));
       dispatchBool(builderBuildInProgress(false));
       return;
     }
     dispatchString(builderUpdateWorkdir(content['body']['workdir'] as string));
+    dispatch(builderRunFinished({ status: 'succeeded', finishedAt: Date.now() }));
     dispatchBool(builderBuildInProgress(false));
     dispatchString(builderUpdateStatusText('')); // Idle
   };
@@ -657,6 +683,7 @@ const BuildAndRunToModule = async ({
 
 const BuildAndForceRunToModule = async ({
   nodename,
+  dispatch,
   dispatchBool,
   dispatchString,
   snakemake_args,
@@ -672,6 +699,7 @@ const BuildAndForceRunToModule = async ({
   }
   BuildAndRunToModule({
     nodename,
+    dispatch,
     dispatchBool,
     dispatchString,
     snakemake_args,
@@ -764,6 +792,8 @@ const NodeSelected = ({ node, dispatchString }: INodeSelected) => {
     name: node.data.config.name,
     type: node.data.config.type,
     composite: node.data.config.composite ?? false,
+    version: node.data.config.version,
+    source: node.data.config.source,
     nodeparams: JSON.stringify(
       {
         ...(node.data.config.config.config ?? {}),
@@ -1012,6 +1042,74 @@ const GetRemoteModules = async ({
 const UpdateModulesList = (dispatch: TPayloadString) => {
   // Update list of modules - done in reducer
   dispatch(builderUpdateStatusText(''));
+};
+
+interface IResolveModuleSource {
+  nodeId: string;
+  dispatch: any;
+  state: IState;
+}
+
+const ResolveModuleSource = async ({ nodeId, dispatch, state }: IResolveModuleSource) => {
+  const node = getNodeById(nodeId, state.builder.nodes) as Node;
+  if (!node) return;
+  const entry = node.data.config as Record<string, any>;
+  const source = entry.source as Record<string, any> | undefined;
+  if (!source || source.type !== 'github') {
+    dispatch(builderUpdateStatusText('Only remote GitHub modules can be updated.'));
+    return;
+  }
+
+  dispatch(builderUpdateStatusText(`Resolving module source for ${entry.name}...`));
+  try {
+    const response = await builderAPI.ResolveModuleSource({
+      query: 'builder/resolve-module-source',
+      data: { source },
+    });
+    if (response['returncode'] !== 0) {
+      const detail =
+        ((response['data'] as Record<string, unknown> | undefined)?.['stderr'] as string) ??
+        'Unable to resolve module source.';
+      dispatch(builderUpdateStatusText(detail));
+      return;
+    }
+
+    const body = response['body'] as {
+      commit: string;
+      ref: { kind: 'branch' | 'tag' | 'commit'; value: string };
+    };
+    if (!body.commit) {
+      dispatch(builderUpdateStatusText('Repository did not return a commit.'));
+      return;
+    }
+
+    const current = source.ref as { kind: string; value: string };
+    if (current.kind === 'commit' && current.value === body.commit) {
+      dispatch(builderUpdateStatusText(`${entry.name} is already up to date.`));
+      return;
+    }
+
+    const updated = {
+      ...node,
+      data: {
+        ...node.data,
+        config: {
+          ...entry,
+          source: {
+            ...source,
+            ref: { kind: 'commit', value: body.commit },
+          },
+        },
+      },
+    } as Node;
+    const nodes = state.builder.nodes.map((item) => (item.id === node.id ? updated : item));
+    dispatch(builderSetNodes(nodes));
+    dispatch(builderNodeSelected(updated));
+    const verb = current.kind === 'commit' ? 'Updated' : 'Pinned';
+    dispatch(builderUpdateStatusText(`${verb} ${entry.name} to ${body.commit.slice(0, 8)}.`));
+  } catch (error) {
+    dispatch(builderUpdateStatusText(`Unable to resolve module source: ${String(error)}`));
+  }
 };
 
 interface IOpenResultsFolder {

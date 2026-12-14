@@ -34,6 +34,19 @@ export interface IModulesListEntry {
 
 export type IModulesList = IModulesListEntry[];
 
+export type RunStatus = 'idle' | 'running' | 'succeeded' | 'failed';
+
+export interface IRunMonitor {
+  status: RunStatus;
+  startedAt?: number;
+  finishedAt?: number;
+  currentJob?: string;
+  completed: number;
+  failed: number;
+  total?: number;
+  error?: string;
+}
+
 export interface IBuilderState {
   // Builder state
   statustext: string;
@@ -50,6 +63,7 @@ export interface IBuilderState {
   tabs: ISceneTab[];
   activeTabId: string;
   workflow_parameters: Record<string, IWorkflowParameter>;
+  run: IRunMonitor;
 
   // react-flow parameters
   nodes: Node[];
@@ -85,6 +99,11 @@ const builderStateInit: IBuilderState = {
   ],
   activeTabId: 'root',
   workflow_parameters: {},
+  run: {
+    status: 'idle',
+    completed: 0,
+    failed: 0,
+  },
 
   // react-flow parameters
   nodes: default_nodes,
@@ -196,7 +215,26 @@ const builderReducer = createReducer(builderStateInit, (builder) => {
       if (typeof action.payload === 'string') text = action.payload;
       else if ('msg' in action.payload) text = action.payload['msg'];
       else text = 'WARNING: Unknown log format';
+      if (state.run.status === 'running') trackRunLog(state.run, text);
       addLogEvent(state, text);
+      console.info('[Reducer] ' + action.type);
+    })
+    .addCase(actions.builderRunStarted, (state, action) => {
+      state.run = {
+        status: 'running',
+        startedAt: action.payload.startedAt,
+        completed: 0,
+        failed: 0,
+      };
+      console.info('[Reducer] ' + action.type);
+    })
+    .addCase(actions.builderRunFinished, (state, action) => {
+      state.run = {
+        ...state.run,
+        status: action.payload.status,
+        finishedAt: action.payload.finishedAt,
+        error: action.payload.error,
+      };
       console.info('[Reducer] ' + action.type);
     })
     .addCase(actions.builderUpdateWorkdir, (state, action) => {
@@ -290,6 +328,45 @@ const builderReducer = createReducer(builderStateInit, (builder) => {
 });
 
 const MAX_LOG_CHARS = 200_000;
+
+const trackRunLog = (run: IRunMonitor, text: string) => {
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+
+    const rule = line.match(/^rule ([^:]+):$/);
+    if (rule) {
+      run.currentJob = rule[1];
+      continue;
+    }
+
+    const finished = line.match(/^Finished job (\d+)\.$/);
+    if (finished) {
+      run.completed += 1;
+      run.currentJob = undefined;
+      continue;
+    }
+
+    const steps = line.match(/^(\d+) of (\d+) steps \(\d+%\) done$/);
+    if (steps) {
+      run.completed = Number(steps[1]);
+      run.total = Number(steps[2]);
+      continue;
+    }
+
+    const error = line.match(/^Error in rule ([^:]+):$/);
+    if (error) {
+      run.failed += 1;
+      run.error = `Rule ${error[1]} failed`;
+      continue;
+    }
+
+    if (line.startsWith('Exiting because a job execution failed')) {
+      run.status = 'failed';
+      run.error = run.error ?? line;
+    }
+  }
+};
 
 const addLogEvent = (state: IBuilderState, text: string) => {
   text = text.trim();
