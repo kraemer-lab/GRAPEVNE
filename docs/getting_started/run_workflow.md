@@ -23,12 +23,13 @@ contain Snakemake, conda or the application's micromamba runtime.
 
 ## Requirements
 
-- Snakemake 9.27.2
-- conda, mamba or micromamba
+- conda or mamba on `PATH`
 - Network access for the first conda environment creation
 
-Create the environment from the included file with micromamba, mamba or conda,
-then activate it.
+The run scripts create a local `.grapevne/env` from `environment.yaml`, verify
+that it contains Snakemake 9.27.2, and then launch the exported workflow. You do
+not need a separate Snakemake installation, and any unrelated `snakemake` on
+`PATH` is ignored.
 
 ## Run
 
@@ -55,6 +56,9 @@ Windows command prompt:
 ```bat
 run.cmd
 ```
+
+The first run creates `.grapevne/env` with conda or mamba. Later runs reuse it
+after checking the Snakemake version.
 
 Pass extra Snakemake arguments after the command:
 

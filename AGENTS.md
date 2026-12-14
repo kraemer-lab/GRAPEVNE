@@ -157,7 +157,10 @@ PyInstaller binary.
 `workflow/Snakefile`, copies module sources into `workflow/modules/...`, injects
 `grapevne_helper.py`, and writes `grapevne.lock.json`. Export archives also
 include a README, `environment.yaml`, `run.sh`, `run.ps1`, `run.cmd`,
-`grapevne.json` and `scene.json`. Electron zips the result for download.
+`grapevne.json` and `scene.json`. The run scripts require conda or mamba,
+create `.grapevne/env` from `environment.yaml`, verify the pinned Snakemake
+version and then launch `workflow/Snakefile`. Electron zips the result for
+download.
 
 ## 4. Build, run and test
 
