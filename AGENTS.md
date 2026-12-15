@@ -305,7 +305,10 @@ identical (`TD-019`).
    spawns `/bin/sh` (or `powershell.exe -NoLogo -NoProfile`) instead of the
    user's interactive `$SHELL`; do not revert this or rc files can attach tmux
    and pollute the user's sessions. Clear xterm locally, never by writing
-   `clear` to the PTY. Clean up the PTY subscription before killing it on quit.
+   `clear` to the PTY. Clean up the PTY subscription before killing it on quit,
+   and wait for the pty exit event before allowing Electron to quit; tearing
+   down while node-pty's native exit watcher is active can abort with
+   `Napi::Error`.
 6. **The UI is a web bundle inside Electron.** `index.html` is built by webpack
    and copied into the Electron app by an electron-forge hook. If you change
    `nodemapper` output paths, update `forge.config.ts`.
