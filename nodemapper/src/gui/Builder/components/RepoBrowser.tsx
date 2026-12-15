@@ -192,8 +192,8 @@ const RepoBrowser = () => {
           </Box>
           {showSearchOptions && (
             <Box
-              p={1}
               sx={{
+                p: 1,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '8px',

@@ -81,9 +81,7 @@ const WorkflowParametersDialog = ({ open, onClose }: Props) => {
   const duplicateNames = new Set(
     rows.map((row) => row.name).filter((name, index, all) => all.indexOf(name) !== index),
   );
-  const hasErrors = rows.some(
-    (row) => !namePattern.test(row.name) || duplicateNames.has(row.name),
-  );
+  const hasErrors = rows.some((row) => !namePattern.test(row.name) || duplicateNames.has(row.name));
 
   const update = (id: string, patch: Partial<Row>) =>
     setRows((current) => current.map((row) => (row.id === id ? { ...row, ...patch } : row)));
@@ -139,14 +137,25 @@ const WorkflowParametersDialog = ({ open, onClose }: Props) => {
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
       <DialogTitle>Workflow parameters</DialogTitle>
       <DialogContent>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        <Typography
+          variant="body2"
+          sx={{
+            color: 'text.secondary',
+            mb: 2,
+          }}
+        >
           Define reusable values here, then bind module parameters to them from the module
           configuration pane. Bindings resolve when the workflow is built.
         </Typography>
         <Stack spacing={1.5}>
           {rows.length === 0 && (
             <Paper variant="outlined" sx={{ p: 3, textAlign: 'center' }}>
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 No workflow parameters yet.
               </Typography>
             </Paper>
@@ -198,7 +207,9 @@ const WorkflowParametersDialog = ({ open, onClose }: Props) => {
                   </Select>
                   <IconButton
                     aria-label={`Remove ${row.name}`}
-                    onClick={() => setRows((current) => current.filter((item) => item.id !== row.id))}
+                    onClick={() =>
+                      setRows((current) => current.filter((item) => item.id !== row.id))
+                    }
                   >
                     <DeleteIcon />
                   </IconButton>
