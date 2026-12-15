@@ -8,6 +8,10 @@
     "target": "es6",
     "module": "CommonJS",
     "baseUrl": "./src",
+    "paths": {
+      "@storybook/react": ["../node_modules/@storybook/react/dist/index.d.ts"],
+      "@storybook/react-webpack5": ["../node_modules/@storybook/react-webpack5/dist/index.d.ts"]
+    },
     "plugins": [
       {
         "name": "typescript-plugin-css-modules"
