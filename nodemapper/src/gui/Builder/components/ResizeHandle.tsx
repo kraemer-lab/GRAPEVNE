@@ -1,6 +1,6 @@
 import Divider from '@mui/material/Divider';
 import React from 'react';
-import { PanelResizeHandle } from 'react-resizable-panels';
+import { Separator } from 'react-resizable-panels';
 
 import * as styles from './Flow/styles.module.css';
 
@@ -14,8 +14,8 @@ export default function ResizeHandle({
   id?: string;
 }) {
   return (
-    <PanelResizeHandle className={[styles.ResizeHandleOuter, className].join(' ')} id={id}>
+    <Separator className={[styles.ResizeHandleOuter, className].join(' ')} id={id}>
       <Divider orientation={orientation} />
-    </PanelResizeHandle>
+    </Separator>
   );
 }

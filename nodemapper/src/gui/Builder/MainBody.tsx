@@ -4,7 +4,7 @@ import Canvas from './components/Canvas';
 import NodeInfoRenderer from './components/NodeInfo/NodeInfoRenderer';
 import RepoBrowser from './components/RepoBrowser';
 
-import { Panel, PanelGroup } from 'react-resizable-panels';
+import { Group, Panel } from 'react-resizable-panels';
 import * as styles from './components/Flow/styles.module.css';
 import ResizeHandle from './components/ResizeHandle';
 
@@ -25,8 +25,8 @@ const MainBody = () => {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <PanelGroup direction="horizontal">
-        <Panel className={styles.Panel} order={1} defaultSize={25} collapsible={true}>
+      <Group orientation="horizontal">
+        <Panel className={styles.Panel} defaultSize="25%" collapsible={true}>
           <Box
             sx={{
               overflowY: 'auto',
@@ -42,19 +42,19 @@ const MainBody = () => {
         </Panel>
         <ResizeHandle orientation="vertical" />
 
-        <Panel order={2} defaultSize={configPaneOpen === ConfigPaneDisplay.None ? 75 : 50}>
+        <Panel defaultSize={configPaneOpen === ConfigPaneDisplay.None ? '75%' : '50%'}>
           <Canvas />
         </Panel>
 
         {configPaneOpen !== ConfigPaneDisplay.None && (
           <>
             <ResizeHandle orientation="vertical" />
-            <Panel order={3} defaultSize={30} collapsible={true}>
+            <Panel defaultSize="30%" collapsible={true}>
               <NodeInfoRenderer />
             </Panel>
           </>
         )}
-      </PanelGroup>
+      </Group>
     </Box>
   );
 };

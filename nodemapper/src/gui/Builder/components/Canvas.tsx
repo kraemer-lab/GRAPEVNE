@@ -1,11 +1,11 @@
 import { Box } from '@mui/material';
 import { FitAddon } from '@xterm/addon-fit';
-import React from 'react';
 import { Terminal } from '@xterm/xterm';
+import React from 'react';
 import InfoPanel from './InfoPanel';
 import ResizeHandle from './ResizeHandle';
 
-import { Panel, PanelGroup } from 'react-resizable-panels';
+import { Group, Panel } from 'react-resizable-panels';
 import Flow from './Flow';
 
 const terminalAPI = window.terminalAPI;
@@ -32,13 +32,13 @@ const Canvas = () => {
   }
 
   return (
-    <PanelGroup direction="vertical">
-      <Panel defaultSize={70}>
+    <Group orientation="vertical">
+      <Panel defaultSize="70%">
         <Flow />
       </Panel>
       <ResizeHandle orientation="horizontal" />
       <Panel
-        defaultSize={30}
+        defaultSize="30%"
         collapsible={true}
         onResize={() => {
           if (fitAddon !== undefined) {
@@ -57,7 +57,7 @@ const Canvas = () => {
           <InfoPanel terminal={terminal} fitAddon={fitAddon} />
         </Box>
       </Panel>
-    </PanelGroup>
+    </Group>
   );
 };
 
