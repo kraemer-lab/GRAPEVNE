@@ -25,7 +25,7 @@ const codesignConfig = () => {
   }
 };
 
-module.exports = {
+export default {
   packagerConfig: {
     ignore: [
       /^\/\.gitignore$/,

@@ -1452,7 +1452,7 @@ round-trip succeed.
 `core/package.json`.
 
 **Problem:** The safe toolchain upgrade moved the app to Node 24 LTS, Yarn
-4.19.0, Electron 44, React 19.3 and current minor releases. Several majors were
+4.19.0, Electron 45, React 19.3 and current minor releases. Several majors were
 deliberately deferred because they need migration work:
 
 - TypeScript 6/7 (stricter tsconfig and type errors in the renderer),
