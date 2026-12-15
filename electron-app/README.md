@@ -28,7 +28,7 @@ Publishing the tag will trigger the github action `Publish` creating a new _draf
 
 ## Upgrading Electron
 
-The current desktop baseline is **Electron 44 / Chromium 152 / Node 24**.
+The current desktop baseline is **Electron 45 / Chromium 156 / Node 24**.
 The matching `electron-chromedriver` package is a dev dependency, and
 `run_postbuild_tests.sh` downloads its binary if needed and prepends
 `node_modules/electron-chromedriver/bin` to `PATH` before running Selenium.

@@ -27,7 +27,7 @@ core. It is **not** managed by a root workspace.
 | Path | Language | Role |
 | --- | --- | --- |
 | `nodemapper/` | TypeScript / React 19 / Redux Toolkit / React Flow | The renderer UI (builder canvas, settings, module editor, terminal). |
-| `electron-app/` | TypeScript / Electron 44 | Desktop shell, IPC handlers, local/GitHub v2 discovery, new-module generator, core bridge and Snakemake launcher. |
+| `electron-app/` | TypeScript / Electron 45 | Desktop shell, IPC handlers, local/GitHub v2 discovery, new-module generator, core bridge and Snakemake launcher. |
 | `core/` | TypeScript / Node | Node-first v2 core: schema/model/repository validation, build, lockfile, Git, Snakemake CLI adapter and `gvne` CLI. |
 | `schema/` | JSON Schema | v2 contract sources for modules, scenes, repositories and lockfiles. |
 | `runtime/` | Python helper | Tiny generated-workflow boundary helper; no runtime package installs. |

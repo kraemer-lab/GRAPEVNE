@@ -45,7 +45,7 @@ describe('v2 smoke', () => {
   beforeAll(async () => {
     const options = new chrome.Options();
     options.debuggerAddress('localhost:9515');
-    driver = new webdriver.Builder().forBrowser('chrome', '152').setChromeOptions(options).build();
+    driver = new webdriver.Builder().forBrowser('chrome', '156').setChromeOptions(options).build();
     await driver.manage().setTimeouts({
       implicit: 0,
       pageLoad: ONE_MINUTE,
