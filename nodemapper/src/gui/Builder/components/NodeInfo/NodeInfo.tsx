@@ -7,7 +7,7 @@ import ResizeHandle from './../ResizeHandle';
 import HighlightedJSON from './HighlightedJSON';
 
 import { useEffect, useState } from 'react';
-import { Panel, PanelGroup } from 'react-resizable-panels';
+import { Group, Panel } from 'react-resizable-panels';
 import { builderResolveModuleSource } from 'redux/actions';
 import { useAppDispatch, useAppSelector } from 'redux/store/hooks';
 
@@ -116,13 +116,12 @@ const NodeInfo = () => {
           )}
         </Box>
       )}
-      <PanelGroup direction="vertical">
+      <Group orientation="vertical">
         {docstring !== undefined && docstring !== null && docstring !== '' && (
           <>
             <Panel
               className={styles.Panel}
-              order={0}
-              defaultSize={40}
+              defaultSize="40%"
               collapsible={true}
               style={{
                 overflowY: 'auto',
@@ -135,14 +134,13 @@ const NodeInfo = () => {
         )}
         <Panel
           className={styles.Panel}
-          order={1}
           style={{
             overflowY: 'auto',
           }}
         >
           <HighlightedJSON nodeid={JSON.parse(nodeinfo).id} json={nodeparams} />
         </Panel>
-      </PanelGroup>
+      </Group>
     </Box>
   );
 };
