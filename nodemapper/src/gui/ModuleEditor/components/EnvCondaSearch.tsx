@@ -120,7 +120,10 @@ const Settings = ({ handleShowSettings }: ISettings) => {
         onChange={(e) => onEditChange(e.target.value)}
         sx={{ width: '100%' }}
       />
-      <Box id="newmodule-conda-channels-container" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+      <Box
+        id="newmodule-conda-channels-container"
+        sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}
+      >
         {channels.length === 0 && (
           <Typography variant="body2" gutterBottom>
             No channels specified (using defaults)
@@ -185,13 +188,15 @@ const SearchDialog = ({ handleShowSettings }: ISearchDialog) => {
         value={searchterm}
         onChange={(e) => handleSearchEdit(e.target.value)}
         size="small"
-        InputProps={{
-          endAdornment: (
-            <>
-              <IconSearch handleSearchClick={handleSearchClick} />
-              <IconSettings handleShowSettings={handleShowSettings} />
-            </>
-          ),
+        slotProps={{
+          input: {
+            endAdornment: (
+              <>
+                <IconSearch handleSearchClick={handleSearchClick} />
+                <IconSettings handleShowSettings={handleShowSettings} />
+              </>
+            ),
+          },
         }}
       />
       {searching && (

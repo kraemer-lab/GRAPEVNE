@@ -63,10 +63,18 @@ const RuntimeOptions = () => {
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2 }}>
+      <Box
+        sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2 }}
+      >
         <Box>
           <Typography variant="h6">Workflow runtime</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+          <Typography
+            variant="body2"
+            sx={{
+              color: 'text.secondary',
+              mt: 0.5,
+            }}
+          >
             Bundled micromamba and Snakemake v9. Prepared automatically on the first run, or here.
           </Typography>
         </Box>
@@ -92,16 +100,35 @@ const RuntimeOptions = () => {
       </Box>
       {status && (
         <Box sx={{ mt: 2, display: 'grid', gap: 0.5 }}>
-          <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>
+          <Typography
+            variant="caption"
+            sx={{
+              color: 'text.secondary',
+              fontFamily: 'monospace',
+            }}
+          >
             Runtime: {status.root}
           </Typography>
-          <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>
+          <Typography
+            variant="caption"
+            sx={{
+              color: 'text.secondary',
+              fontFamily: 'monospace',
+            }}
+          >
             Snakemake: {status.snakemake}
           </Typography>
         </Box>
       )}
       {progress && (
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+        <Typography
+          variant="caption"
+          sx={{
+            color: 'text.secondary',
+            display: 'block',
+            mt: 1,
+          }}
+        >
           {progress}
         </Typography>
       )}

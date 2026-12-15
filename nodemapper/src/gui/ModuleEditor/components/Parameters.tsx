@@ -17,7 +17,13 @@ const Parameters = () => {
 
   return (
     <>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+      <Typography
+        variant="body2"
+        sx={{
+          color: 'text.secondary',
+          mb: 1,
+        }}
+      >
         Default parameter values exported with the module. These are editable per workflow node.
       </Typography>
       <TextField

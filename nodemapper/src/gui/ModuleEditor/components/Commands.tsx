@@ -66,7 +66,7 @@ const ModuleCommands = () => {
           placeholder={placeholder_command}
           value={moduleConfig.command}
           onChange={handleCommandChange}
-          InputProps={{ endAdornment: <DirectiveSelect /> }}
+          slotProps={{ input: { endAdornment: <DirectiveSelect /> } }}
         />
       </Box>
     </Box>

@@ -25,7 +25,14 @@ const PageHeader = ({ title, description, actions, sx }: PageHeaderProps) => (
         {title}
       </Typography>
       {description && (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, maxWidth: 760 }}>
+        <Typography
+          variant="body2"
+          sx={{
+            color: 'text.secondary',
+            mt: 0.5,
+            maxWidth: 760,
+          }}
+        >
           {description}
         </Typography>
       )}

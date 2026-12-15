@@ -105,8 +105,10 @@ export const DropdownMenu = ({ label, children, ...props }: DropdownMenuProps) =
         onClose={() => {
           setAnchorEl(null);
         }}
-        MenuListProps={{
-          'aria-labelledby': 'dropdown',
+        slotProps={{
+          list: {
+            'aria-labelledby': 'dropdown',
+          },
         }}
       >
         <Box sx={{ minWidth: 150 }}>{children}</Box>

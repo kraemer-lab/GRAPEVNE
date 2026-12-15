@@ -106,8 +106,10 @@ const NodeInfoRenderer = () => {
               color: theme.palette.primary.main,
             },
           }}
-          InputProps={{
-            disableUnderline: true,
+          slotProps={{
+            input: {
+              disableUnderline: true,
+            },
           }}
           value={nodeinfo.name}
           disabled={readOnly}
@@ -115,7 +117,13 @@ const NodeInfoRenderer = () => {
             SetNodeName(elem.target.value);
           }}
         />
-        <Box display="flex" flexDirection="row" sx={{ gap: 0.75 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            gap: 0.75,
+          }}
+        >
           <ValidateButton nodename={nodeinfo.name} />
           <OpenCompositeButton nodeinfo={nodeinfo} />
         </Box>
