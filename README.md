@@ -31,7 +31,7 @@ Maintainers and coding agents should start with:
 ## Project status
 
 The Node-first v2 reset is merged into canonical upstream
-`kraemer-lab/GRAPEVNE` and is released as **0.5.0**. Development
+`kraemer-lab/GRAPEVNE`; the current release is **0.5.1**. Development
 continues on a development fork and is merged upstream through reviewed pull
 requests; see [MIGRATION_PATH.md](MIGRATION_PATH.md),
 [CHANGELOG.md](CHANGELOG.md) and [AGENTS.md](AGENTS.md) §8.

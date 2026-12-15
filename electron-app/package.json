@@ -1,6 +1,6 @@
 {
   "name": "GRAPEVNE",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "GRAPEVNE electron app",
   "main": "dist/main.js",
   "scripts": {
@@ -13,7 +13,7 @@
     "format": "prettier --write 'src/**/*.{ts,tsx,js}' 'postbuild_tests/*.{ts,tsx,js}'",
     "package": "electron-forge package",
     "make": "node scripts/prepare-winstaller.mjs && electron-forge make",
-    "publish": "node scripts/prepare-winstaller.mjs && electron-forge publish",
+    "publish": "node scripts/prepare-winstaller.mjs && electron-forge release",
     "build:core": "cd ../core && yarn install --immutable && yarn build",
     "prestart": "node scripts/fetch-micromamba.mjs && yarn build:core && yarn clean && tsc",
     "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
