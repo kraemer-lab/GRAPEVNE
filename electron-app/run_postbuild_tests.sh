@@ -54,14 +54,17 @@ powershell -Command "
 "
 
     ./out/"${PKG}"/GRAPEVNE.exe --args --remote-debugging-port=9515 --downloadpath="${DOWNLOADPATH}" --fullscreen --no-sandbox &
+    APP_PID=$!
 elif [[ "$RUNNER_OS" == "Linux" ]]; then
     export DISPLAY=:99
     Xvfb :99 -screen 0 1024x768x24 > /dev/null 2>&1 &
     DOWNLOADPATH="${PWD}/postbuild_tests/downloads"
     ./out/"${PKG}"/GRAPEVNE --args --remote-debugging-port=9515 --downloadpath="${DOWNLOADPATH}" --fullscreen --no-sandbox --disable-dev-shm-usage &
+    APP_PID=$!
 elif [[ "$RUNNER_OS" == "macOS" || "$RUNNER_OS" == "Darwin" ]]; then
     DOWNLOADPATH="${PWD}/postbuild_tests/downloads"
     ./out/"${PKG}"/GRAPEVNE.app/Contents/MacOS/GRAPEVNE --args --remote-debugging-port=9515 --downloadpath="${DOWNLOADPATH}" --fullscreen --no-sandbox &
+    APP_PID=$!
 else
     echo "Unknown OS: $RUNNER_OS"
     exit 1
@@ -74,3 +77,7 @@ if $skip_containers; then
 else
     yarn run postbuild-tests
 fi
+
+# Fail if GRAPEVNE crashed or failed to shut down after the suite.
+wait "$APP_PID"
+echo "GRAPEVNE exited cleanly"

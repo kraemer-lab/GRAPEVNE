@@ -99,6 +99,7 @@
 | TD-073 | P1 | UI/migration | Resolved | 3 | V2-native editing, wizard and legacy scene import in place |
 | TD-074 | P2 | tests/UI | Resolved | 3 | Packaged E2E covers list, build, run, scene round-trip |
 | TD-075 | P2 | dependencies | Open | 0 | Deferred major upgrades: TS 6/7, MUI 9, ESLint 10, Forge 8 |
+| TD-077 | P2 | electron-app | Resolved | 0 | Terminal exit race aborts Electron on quit |
 
 > Items marked **Archived** cover the deleted legacy Python builder/runner code.
 > They are retained for historical context only.
@@ -1488,6 +1489,25 @@ environment metadata.
 
 **Remaining:** complete a real GISAID DTA run when data is available, complete an
 overnight HyPhy acceptance run, and refresh the remaining UI screenshots.
+
+---
+
+### TD-077 — Terminal exit race aborts Electron on quit
+
+**Status:** Resolved · **Evidence:** Reproduction + packaged smoke · **Stage:** 0
+
+**Problem:** `before-quit` killed the node-pty shell and allowed Electron to
+exit in the same turn. node-pty's native exit watcher uses a N-API thread-safe
+function, and if Electron tore down while that watcher was still active the
+process aborted on macOS with
+`libc++abi: terminating due to uncaught exception of type Napi::Error`. On
+other runs the same race could leave the app hanging on quit.
+
+**Resolution:** `before-quit` now prevents the first quit, disposes terminal
+listeners, kills the shell and waits for the pty `onExit` callback (bounded by a
+two-second timeout) before quitting again. `run_postbuild_tests.sh` now waits
+for the packaged app process and fails if it exits non-zero, so shutdown crashes
+are caught by the packaged smoke gate.
 
 ## Appendix: open backlog snapshot (2026-12-10)
 

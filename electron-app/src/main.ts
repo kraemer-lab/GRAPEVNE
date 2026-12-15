@@ -9,27 +9,51 @@ type Query = Record<string, unknown>;
 
 let ptyProcess: pty.IPty | null = null;
 let ptyDataSubscription: { dispose: () => void } | null = null;
+let ptyExitSubscription: { dispose: () => void } | null = null;
+let ptyExitPromise: Promise<void> | null = null;
+let resolvePtyExit: (() => void) | null = null;
+let allowQuit = false;
+let quitWaitStarted = false;
+const QUIT_PTY_TIMEOUT_MS = 2000;
 
 const liveWindow = (): BrowserWindow | null =>
   BrowserWindow.getAllWindows().find((window) => !window.isDestroyed()) ?? null;
 
-const stopPty = () => {
-  if (ptyDataSubscription) {
-    try {
-      ptyDataSubscription.dispose();
-    } catch (err) {
-      console.warn('Ignoring error disposing pty listener:', err);
-    }
-    ptyDataSubscription = null;
+const disposePtyDataSubscription = () => {
+  if (!ptyDataSubscription) return;
+  try {
+    ptyDataSubscription.dispose();
+  } catch (err) {
+    console.warn('Ignoring error disposing pty listener:', err);
   }
-  if (ptyProcess) {
-    try {
-      ptyProcess.kill();
-    } catch (err) {
-      console.warn('Ignoring error when killing pty:', err);
-    }
-    ptyProcess = null;
+  ptyDataSubscription = null;
+};
+
+const handlePtyExit = () => {
+  disposePtyDataSubscription();
+  if (ptyExitSubscription) {
+    ptyExitSubscription.dispose();
+    ptyExitSubscription = null;
   }
+  ptyProcess = null;
+  if (resolvePtyExit) {
+    const resolve = resolvePtyExit;
+    resolvePtyExit = null;
+    ptyExitPromise = null;
+    resolve();
+  }
+};
+
+const stopPty = (): Promise<void> => {
+  disposePtyDataSubscription();
+  if (!ptyProcess) return Promise.resolve();
+  const exitPromise = ptyExitPromise ?? Promise.resolve();
+  try {
+    ptyProcess.kill();
+  } catch (err) {
+    console.warn('Ignoring error when killing pty:', err);
+  }
+  return exitPromise;
 };
 
 const ensurePty = (): pty.IPty => {
@@ -47,17 +71,14 @@ const ensurePty = (): pty.IPty => {
       GRAPEVNE_TERMINAL: '1',
     },
   });
+  ptyExitPromise = new Promise<void>((resolve) => {
+    resolvePtyExit = resolve;
+  });
   ptyDataSubscription = ptyProcess.onData((data) => {
     const win = liveWindow();
     if (win) win.webContents.send('terminal/receive-data', data.replace(/\r?\n/g, '\r\n'));
   });
-  ptyProcess.onExit(() => {
-    if (ptyDataSubscription) {
-      ptyDataSubscription.dispose();
-      ptyDataSubscription = null;
-    }
-    ptyProcess = null;
-  });
+  ptyExitSubscription = ptyProcess.onExit(handlePtyExit);
   return ptyProcess;
 };
 
@@ -256,8 +277,33 @@ app.whenReady().then(() => {
   );
 });
 
-app.on('before-quit', () => {
-  stopPty();
+app.on('before-quit', (event) => {
+  if (allowQuit) return;
+  if (!ptyProcess) {
+    allowQuit = true;
+    return;
+  }
+
+  // node-pty's native exit watcher uses a thread-safe function. Killing the
+  // shell and tearing down Electron in the same tick can race that watcher and
+  // abort the process with a Napi::Error, so wait for the exit event first.
+  event.preventDefault();
+  if (quitWaitStarted) return;
+  quitWaitStarted = true;
+
+  const finishQuit = () => {
+    if (allowQuit) return;
+    allowQuit = true;
+    app.quit();
+  };
+  const timeout = setTimeout(() => {
+    console.warn('Timed out waiting for the terminal process to exit during quit');
+    finishQuit();
+  }, QUIT_PTY_TIMEOUT_MS);
+  void stopPty().finally(() => {
+    clearTimeout(timeout);
+    finishQuit();
+  });
 });
 
 app.on('will-quit', () => {
