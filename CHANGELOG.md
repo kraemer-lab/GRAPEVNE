@@ -1,5 +1,55 @@
 # Changelog
 
+## 0.5.1 (2026-12-15)
+
+This maintenance release refreshes the application toolchain and fixes an
+intermittent shutdown crash. The schema and module repository contracts are
+unchanged from 0.5.0.
+
+### Changed
+
+- Upgraded the desktop shell to Electron 45 (Chromium 156) and Electron Forge 8,
+  including the Forge 8 `electron-forge release` publish command.
+- Upgraded the renderer to MUI Material/icons/system and MUI X Data Grid/Tree
+  View v9, Storybook 11, and `react-resizable-panels` 4.
+- Refreshed Jest, Babel, Prettier, TypeScript-ESLint, node-gyp and related
+  tooling packages, and removed the unused `isomorphic-fetch` and deprecated
+  `redux-devtools-extension` dependencies.
+- Updated Dependabot-managed packages including `@xterm/xterm` 6,
+  `webpack-cli` 7 and Babel presets.
+
+### Fixed
+
+- Fixed the intermittent crash or hang when quitting Electron after the
+  embedded terminal had been started. `before-quit` now waits for node-pty's
+  exit callback before allowing Electron to tear down.
+- The packaged smoke harness now waits for the application process to exit and
+  fails if shutdown returns a non-zero status.
+
+### Validation
+
+- `core`: typecheck and 35 tests pass.
+- `nodemapper`: lint (0 errors), 12 tests, typecheck, webpack build, Storybook
+  build and madge pass.
+- `electron-app`: 6 unit tests, typecheck, lint and build pass.
+- Packaged smoke suite: 14 tests pass; six consecutive local runs exited
+  cleanly after the shutdown fix.
+- GitHub Actions: main CI and post-build checks pass on Ubuntu, macOS and
+  Windows, including the exported-workflow bootstrap job.
+
+### Known limitations
+
+- macOS release binaries remain unpublished; macOS users build from source.
+  macOS remains covered by the CI and post-build test matrix.
+- Real GISAID DTA and full HyPhy execution remain deferred verification items.
+
+### Upgrade notes
+
+- Install Node.js 24 LTS and Yarn 4.19.0 when building from source.
+- The first Build & Run (or **Settings → Workflow runtime**) needs network
+  access to conda-forge/bioconda to create the pinned Snakemake environment.
+- Existing v2 scenes, modules and repositories remain compatible.
+
 ## 0.5.0 (2026-12-14)
 
 GRAPEVNE 0.5.0 is the v2 reset. It replaces the Python application sidecar with
