@@ -20,8 +20,11 @@ jobs:
   core:
     uses: ./.github/workflows/core.yml
   nodemapper:
+    if: github.event_name != 'push'
     uses: ./.github/workflows/nodemapper.yml
   electron-app:
+    if: github.event_name != 'push'
     uses: ./.github/workflows/electron-app.yml
   snakemake:
+    if: github.event_name != 'push'
     uses: ./.github/workflows/snakemake.yml
