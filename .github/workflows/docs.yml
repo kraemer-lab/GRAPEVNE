@@ -1,11 +1,13 @@
 name: docs
 
+# External link checking is intentionally not part of PR CI: third-party hosts
+# rate-limit requests and make the check unreliable.
 on:
   workflow_call:
 
 jobs:
   docs:
-    name: Build documentation and check links
+    name: Build documentation
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -20,10 +22,3 @@ jobs:
           python3 -m pip install -r docs/requirements.txt
           cd docs
           make html
-      - name: Lychee (link checker)
-        uses: lycheeverse/lychee-action@v2
-        with:
-          # Check all markdown, html and reStructuredText files in repo (default).
-          # The UC Davis GADM host intermittently stalls on large ZIP responses.
-          args: --verbose --no-progress --exclude 'https://geodata\.ucdavis\.edu/.*' './**/*.md' './**/*.html' './**/*.rst'
-          fail: true
