@@ -35,7 +35,7 @@
     ]
   },
   "dependencies": {
-    "@babel/core": "^7.29.20",
+    "@babel/core": "^8.0.0",
     "@babel/preset-env": "^7.29.17",
     "@babel/preset-react": "^7.29.17",
     "@emotion/react": "^11.14.0",
