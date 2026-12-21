@@ -106,7 +106,7 @@
     "@typescript-eslint/parser": "^8.75.0",
     "babel-jest": "^30.5.2",
     "canvas": "^3.2.5",
-    "eslint": "^9.39.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
