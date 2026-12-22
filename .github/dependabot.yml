@@ -1,5 +1,7 @@
 version: 2
 
+# Major upgrades tracked in TECH_DEBT.md (TD-075) are ignored until a
+# dedicated migration is planned.
 updates:
   - package-ecosystem: npm
     directory: /nodemapper
@@ -10,6 +12,31 @@ updates:
     labels:
       - dependencies
       - javascript
+    ignore:
+      - dependency-name: "typescript"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@types/node"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "eslint"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@babel/core"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@babel/preset-env"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@babel/preset-react"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@babel/preset-typescript"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@babel/eslint-parser"
+        update-types:
+          - "version-update:semver-major"
     groups:
       security:
         applies-to: security-updates
@@ -30,6 +57,19 @@ updates:
     labels:
       - dependencies
       - javascript
+    ignore:
+      - dependency-name: "typescript"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@types/node"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "eslint"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@babel/core"
+        update-types:
+          - "version-update:semver-major"
     groups:
       security:
         applies-to: security-updates
@@ -50,6 +90,13 @@ updates:
     labels:
       - dependencies
       - javascript
+    ignore:
+      - dependency-name: "typescript"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@types/node"
+        update-types:
+          - "version-update:semver-major"
     groups:
       security:
         applies-to: security-updates
