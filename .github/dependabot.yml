@@ -37,6 +37,9 @@ updates:
       - dependency-name: "@babel/eslint-parser"
         update-types:
           - "version-update:semver-major"
+      - dependency-name: "ts-loader"
+        update-types:
+          - "version-update:semver-major"
     groups:
       security:
         applies-to: security-updates
@@ -68,6 +71,9 @@ updates:
         update-types:
           - "version-update:semver-major"
       - dependency-name: "@babel/core"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "ts-loader"
         update-types:
           - "version-update:semver-major"
     groups:

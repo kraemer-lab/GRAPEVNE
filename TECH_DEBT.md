@@ -98,7 +98,7 @@
 | TD-072 | P1 | architecture/packaging | Resolved | 3 | PyInstaller sidecar removed; legacy Python dirs are dev-only |
 | TD-073 | P1 | UI/migration | Resolved | 3 | V2-native editing, wizard and legacy scene import in place |
 | TD-074 | P2 | tests/UI | Resolved | 3 | Packaged E2E covers list, build, run, scene round-trip |
-| TD-075 | P2 | dependencies | Open | 0 | Deferred major upgrades: TS 6/7, ESLint 10, webpack-dev-server 6, React Flow 12 |
+| TD-075 | P2 | dependencies | Open | 0 | Deferred major upgrades: TS 6/7/ts-loader 10, @types/node 26, Babel 8, ESLint 10, React Flow 12 |
 | TD-077 | P2 | electron-app | Resolved | 0 | Terminal exit race aborts Electron on quit |
 
 > Items marked **Archived** cover the deleted legacy Python builder/runner code.
@@ -1456,13 +1456,16 @@ round-trip succeed.
 4.19.0, Electron 45, React 19.3 and current minor releases. Several majors were
 deliberately deferred because they need migration work. Following the 0.5.1
 dependency refresh, the completed majors are Electron 45/Forge 8, MUI Material
-and MUI X v9, Storybook 11, and `react-resizable-panels` 4. The remaining
-deferred upgrades are:
+and MUI X v9, Storybook 11, `react-resizable-panels` 4, `@eslint/compat` 2 and
+`webpack-dev-server` 6. The remaining deferred upgrades are:
 
-- TypeScript 6/7 (stricter tsconfig and type errors in the renderer),
-- ESLint 10 and its config migration (currently blocked by
-  `eslint-plugin-react` peer support),
-- `webpack-dev-server` 6 (currently quarantined by Yarn),
+- TypeScript 6/7 and `ts-loader` 10 (stricter tsconfig/type work; ts-loader 10
+  requires TypeScript 7.1+),
+- `@types/node` 26 (the project remains on Node 24 types),
+- Babel 8 (requires an aligned migration of core, presets, parser and Jest
+  tooling),
+- ESLint 10 and its config migration (currently blocked by the React Hooks
+  plugin compatibility),
 - React Flow 12 (dedicated UI migration with regression checks).
 
 **Fix:** Upgrade one group at a time behind the existing build, test and
