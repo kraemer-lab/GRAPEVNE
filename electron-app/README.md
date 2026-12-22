@@ -29,14 +29,14 @@ Publishing the tag will trigger the github action `Publish` creating a new _draf
 ## Upgrading Electron
 
 The current desktop baseline is **Electron 45 / Chromium 156 / Node 24**.
-The matching `electron-chromedriver` package is a dev dependency, and
-`run_postbuild_tests.sh` downloads its binary if needed and prepends
-`node_modules/electron-chromedriver/bin` to `PATH` before running Selenium.
+`run_postbuild_tests.sh` uses `scripts/fetch-chromedriver.mjs` to download the
+matching Chromedriver binary for the installed Electron version and prepends
+`node_modules/.cache/chromedriver` to `PATH` before running Selenium.
 
 When upgrading Electron:
 
-- update `electron` and `electron-chromedriver` together in
-  `electron-app/package.json`;
+- update `electron` in `electron-app/package.json`; the post-build harness
+  fetches the matching Chromedriver version automatically;
 - update the Selenium browser version in
   `electron-app/postbuild_tests/smoke.test.ts` (and the archived
   `modules.test.ts`) to match the new Chromium major;
