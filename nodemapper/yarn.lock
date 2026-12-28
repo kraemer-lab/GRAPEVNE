@@ -2353,10 +2353,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource/roboto@npm:^5.3.1":
-  version: 5.3.1
-  resolution: "@fontsource/roboto@npm:5.3.1"
-  checksum: 10c0/f16d810cf234b42fe5de8663bb81bb4629b7714d6dd9fdb6ce1e363645b2a419eb52ae3a18e526248f979845a11e306610dc575a0e4e04b8bc6eabac91954d46
+"@fontsource/roboto@npm:^6.0.0":
+  version: 6.0.0
+  resolution: "@fontsource/roboto@npm:6.0.0"
+  checksum: 10c0/d474d9508f4219a18323f1dc8dcdf87dd07cba1a22e05d4b144c3da576c5a379f11aaec838a306fad6d1b43b0313b8f909d5b3558de7cdfa4b4d6ea3b6e637d8
   languageName: node
   linkType: hard
 
@@ -11947,7 +11947,7 @@ __metadata:
     "@emotion/react": "npm:^11.14.0"
     "@emotion/styled": "npm:^11.14.1"
     "@eslint/compat": "npm:^2.1.1"
-    "@fontsource/roboto": "npm:^5.3.1"
+    "@fontsource/roboto": "npm:^6.0.0"
     "@fortawesome/fontawesome-svg-core": "npm:^7.3.1"
     "@fortawesome/free-solid-svg-icons": "npm:^7.3.1"
     "@fortawesome/react-fontawesome": "npm:^3.5.0"
