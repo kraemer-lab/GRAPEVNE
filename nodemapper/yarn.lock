@@ -9638,10 +9638,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"html-to-image@npm:^1.11.13":
-  version: 1.11.13
-  resolution: "html-to-image@npm:1.11.13"
-  checksum: 10c0/03bd7192d87b99499e37ff12a8e2b41ddce4cf8e33a93dfadff18df0f213434c7f1ba8328db2158f4805da07b7aec3c90aec3152908281153217e86784218b10
+"html-to-image@npm:^2.3.8":
+  version: 2.3.8
+  resolution: "html-to-image@npm:2.3.8"
+  checksum: 10c0/cae87ea439beebc15c541dcfbe16c38e7784a5b6c9c1534b3cdbf0d72350e165fa218703ded40a4359b16b9a8371816a9f7d1f834eee943a8dd58fa2cfa68e1f
   languageName: node
   linkType: hard
 
@@ -11991,7 +11991,7 @@ __metadata:
     eslint-plugin-react-hooks: "npm:^7.1.1"
     eslint-plugin-storybook: "npm:^11.0.7"
     gh-pages: "npm:^6.3.0"
-    html-to-image: "npm:^1.11.13"
+    html-to-image: "npm:^2.3.8"
     html-webpack-plugin: "npm:^5.6.8"
     identity-obj-proxy: "npm:^3.0.0"
     jest: "npm:^30.5.2"
